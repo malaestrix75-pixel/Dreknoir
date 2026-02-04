@@ -113,13 +113,12 @@ const SubscriptionPage = () => {
 
 export default SubscriptionPage;
 
-function TierGrid({ tiers, user, checkingOut, getIcon, getGradient, features, onSubscribe }) {
+function TierGrid({ tiers, user, checkingOut, getGradient, features, onSubscribe }) {
   const elements = [];
   const entries = Object.entries(tiers);
   
   for (let i = 0; i < entries.length; i++) {
     const [key, tier] = entries[i];
-    const Icon = getIcon(key);
     const isCurrentTier = user?.subscription_tier === key;
     const canUpgrade = !isCurrentTier && tier.price > 0;
     
@@ -131,9 +130,7 @@ function TierGrid({ tiers, user, checkingOut, getIcon, getGradient, features, on
           </div>
         )}
         <CardContent className="p-6">
-          <div className={"w-14 h-14 rounded-xl bg-gradient-to-br flex items-center justify-center mb-4 " + getGradient(key)}>
-            <Icon className="w-7 h-7 text-white" />
-          </div>
+          <TierIcon tierKey={key} getGradient={getGradient} />
           
           <h3 className="font-cinzel text-xl font-bold text-white mb-1">{tier.name}</h3>
           <div className="mb-4">
@@ -172,6 +169,35 @@ function TierGrid({ tiers, user, checkingOut, getIcon, getGradient, features, on
     );
   }
   return <>{elements}</>;
+}
+
+function TierIcon({ tierKey, getGradient }) {
+  if (tierKey === "free") {
+    return (
+      <div className={"w-14 h-14 rounded-xl bg-gradient-to-br flex items-center justify-center mb-4 " + getGradient(tierKey)}>
+        <Shield className="w-7 h-7 text-white" />
+      </div>
+    );
+  }
+  if (tierKey === "adventurer") {
+    return (
+      <div className={"w-14 h-14 rounded-xl bg-gradient-to-br flex items-center justify-center mb-4 " + getGradient(tierKey)}>
+        <Sword className="w-7 h-7 text-white" />
+      </div>
+    );
+  }
+  if (tierKey === "hero") {
+    return (
+      <div className={"w-14 h-14 rounded-xl bg-gradient-to-br flex items-center justify-center mb-4 " + getGradient(tierKey)}>
+        <Crown className="w-7 h-7 text-white" />
+      </div>
+    );
+  }
+  return (
+    <div className={"w-14 h-14 rounded-xl bg-gradient-to-br flex items-center justify-center mb-4 " + getGradient(tierKey)}>
+      <Sparkles className="w-7 h-7 text-white" />
+    </div>
+  );
 }
 
 function FeatureList({ featureItems }) {
