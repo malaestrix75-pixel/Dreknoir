@@ -44,30 +44,6 @@ function CharacterSheet() {
   const xpForNextLevel = character.level * 1000 * character.xp_ratio;
   const xpPercent = (character.experience / xpForNextLevel) * 100;
 
-  // Build abilities without map
-  const abilityItems = [];
-  for (let i = 0; i < character.abilities.length; i++) {
-    abilityItems.push(
-      <div key={i} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{character.abilities[i]}</div>
-    );
-  }
-
-  // Build skills without map
-  const skillItems = [];
-  for (let i = 0; i < character.skills.length; i++) {
-    skillItems.push(
-      <span key={i} className="px-3 py-1 bg-blue-500/10 text-blue-400 rounded-full text-sm">{character.skills[i]}</span>
-    );
-  }
-
-  // Build inventory without map
-  const inventoryItems = [];
-  for (let i = 0; i < character.inventory.length; i++) {
-    inventoryItems.push(
-      <div key={i} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{character.inventory[i].name}</div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-[#050505]" data-testid="character-sheet">
       <header className="bg-black/80 backdrop-blur-md border-b border-white/5 sticky top-0 z-50">
@@ -149,12 +125,12 @@ function CharacterSheet() {
 
             <Card className="bg-[#121212] border-white/5">
               <CardHeader><CardTitle className="font-cinzel text-lg text-white flex items-center gap-2"><Sparkles className="w-4 h-4 text-purple-400" />Abilities</CardTitle></CardHeader>
-              <CardContent><div className="space-y-2">{abilityItems}</div></CardContent>
+              <CardContent><AbilityList items={character.abilities} /></CardContent>
             </Card>
 
             <Card className="bg-[#121212] border-white/5">
               <CardHeader><CardTitle className="font-cinzel text-lg text-white">Skills</CardTitle></CardHeader>
-              <CardContent><div className="flex flex-wrap gap-2">{skillItems}</div></CardContent>
+              <CardContent><SkillList items={character.skills} /></CardContent>
             </Card>
 
             <Card className="bg-[#121212] border-white/5">
@@ -163,7 +139,7 @@ function CharacterSheet() {
                 {character.inventory.length === 0 ? (
                   <p className="text-white/40 text-sm text-center py-4">No items</p>
                 ) : (
-                  <div className="space-y-2">{inventoryItems}</div>
+                  <InventoryList items={character.inventory} />
                 )}
               </CardContent>
             </Card>
@@ -186,6 +162,18 @@ function StatBlock(props) {
       <p className="text-sm font-bold" style={{ color: props.color }}>{props.stat}</p>
     </div>
   );
+}
+
+function AbilityList(props) {
+  return <div className="space-y-2">{props.items.map((ab, i) => <div key={i} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{ab}</div>)}</div>;
+}
+
+function SkillList(props) {
+  return <div className="flex flex-wrap gap-2">{props.items.map((sk, i) => <span key={i} className="px-3 py-1 bg-blue-500/10 text-blue-400 rounded-full text-sm">{sk}</span>)}</div>;
+}
+
+function InventoryList(props) {
+  return <div className="space-y-2">{props.items.map((item, i) => <div key={i} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{item.name}</div>)}</div>;
 }
 
 export default CharacterSheet;
