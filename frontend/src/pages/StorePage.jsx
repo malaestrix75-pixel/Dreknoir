@@ -58,57 +58,6 @@ const StorePage = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#050505] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
-
-  const cosmetics = items.filter(i => i.category === "cosmetic");
-  const content = items.filter(i => i.category === "content");
-  const campaigns = items.filter(i => i.category === "campaign");
-
-  const renderItem = (item) => {
-    const owned = isOwned(item.item_id);
-    const Icon = getIcon(item);
-    
-    return (
-      <Card key={item.item_id} className="bg-[#121212] border-white/5 card-hover" data-testid={`item-${item.item_id}`}>
-        <CardContent className="p-6">
-          <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${getGradient(item.category)} flex items-center justify-center mb-4`}>
-            <Icon className="w-6 h-6 text-white" />
-          </div>
-          <h3 className="font-cinzel text-lg font-bold text-white mb-1">{item.name}</h3>
-          <p className="text-white/50 text-sm mb-4">{item.description}</p>
-          <div className="flex items-center justify-between">
-            <span className="text-xl font-bold text-white">${item.price.toFixed(2)}</span>
-            {owned ? (
-              <Button disabled className="bg-green-500/20 text-green-400">
-                <Check className="w-4 h-4 mr-1" />
-                Owned
-              </Button>
-            ) : (
-              <Button 
-                className="btn-primary"
-                onClick={() => handlePurchase(item.item_id)}
-                disabled={purchasing === item.item_id}
-                data-testid={`buy-${item.item_id}`}
-              >
-                {purchasing === item.item_id ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  "Buy Now"
-                )}
-              </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  };
-
-  return (
     <div className="min-h-screen bg-[#050505]" data-testid="store-page">
       <header className="bg-black/80 backdrop-blur-md border-b border-white/5 sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
