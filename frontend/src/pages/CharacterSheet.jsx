@@ -7,12 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { Progress } from "../components/ui/progress";
 import { ArrowLeft, Sword, Shield, Heart, Sparkles, Flame, Scroll, Package, Star } from "lucide-react";
 
-const STAT_COLORS = {
-  STR: "#ef4444", DEX: "#22c55e", CON: "#f97316",
-  INT: "#3b82f6", WIS: "#a855f7", CHA: "#ec4899", LUCK: "#eab308",
-};
-
-const CharacterSheet = () => {
+function CharacterSheet() {
   const { characterId } = useParams();
   const { token } = useAuth();
   const [character, setCharacter] = useState(null);
@@ -33,6 +28,11 @@ const CharacterSheet = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const getStatColor = (stat) => {
+    const colors = { STR: "#ef4444", DEX: "#22c55e", CON: "#f97316", INT: "#3b82f6", WIS: "#a855f7", CHA: "#ec4899", LUCK: "#eab308" };
+    return colors[stat] || "#ffffff";
   };
 
   if (loading) {
@@ -58,6 +58,8 @@ const CharacterSheet = () => {
   const xpForNextLevel = character.level * 1000 * character.xp_ratio;
   const xpPercent = (character.experience / xpForNextLevel) * 100;
 
+  const statsArray = Object.entries(character.stats);
+
   return (
     <div className="min-h-screen bg-[#050505]" data-testid="character-sheet">
       <header className="bg-black/80 backdrop-blur-md border-b border-white/5 sticky top-0 z-50">
@@ -78,7 +80,6 @@ const CharacterSheet = () => {
       <main className="max-w-6xl mx-auto px-6 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
-            {/* Character Header */}
             <Card className="bg-[#121212] border-white/5">
               <CardContent className="p-6">
                 <div className="flex items-start gap-6">
@@ -109,7 +110,6 @@ const CharacterSheet = () => {
               </CardContent>
             </Card>
 
-            {/* Stats */}
             <Card className="bg-[#121212] border-white/5">
               <CardHeader>
                 <CardTitle className="font-cinzel text-xl text-white flex items-center gap-2">
@@ -118,11 +118,19 @@ const CharacterSheet = () => {
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-7 gap-4">
-                  {Object.entries(character.stats).map(([stat, value]) => {
+                  {statsArray.map((entry) => {
+                    const stat = entry[0];
+                    const value = entry[1];
                     const modifier = Math.floor((value - 10) / 2);
-                    const modString = modifier >= 0 ? `+${modifier}` : `${modifier}`;
+                    const modString = modifier >= 0 ? "+" + modifier : String(modifier);
                     return (
-                      <StatBlock key={stat} stat={stat} value={value} modifier={modString} />
+                      <div key={stat} className="text-center" data-testid={`stat-display-${stat}`}>
+                        <div className="w-full aspect-square rounded-lg flex flex-col items-center justify-center mb-2" style={{ backgroundColor: getStatColor(stat) + "20" }}>
+                          <span className="text-2xl font-mono font-bold" style={{ color: getStatColor(stat) }}>{value}</span>
+                          <span className="text-white/60 text-xs">{modString}</span>
+                        </div>
+                        <p className="text-sm font-bold" style={{ color: getStatColor(stat) }}>{stat}</p>
+                      </div>
                     );
                   })}
                 </div>
@@ -147,9 +155,18 @@ const CharacterSheet = () => {
             <Card className="bg-[#121212] border-white/5">
               <CardHeader><CardTitle className="font-cinzel text-lg text-white">Combat</CardTitle></CardHeader>
               <CardContent className="space-y-4">
-                <StatRow label="Combat Points" value={character.combat_points} color="text-purple-400" />
-                <StatRow label="Mana Points" value={character.mana_points} color="text-blue-400" />
-                <StatRow label="XP Ratio" value={`${character.xp_ratio}:1`} color="text-yellow-400" />
+                <div className="flex items-center justify-between">
+                  <span className="text-white/60">Combat Points</span>
+                  <span className="text-purple-400 font-mono">{character.combat_points}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-white/60">Mana Points</span>
+                  <span className="text-blue-400 font-mono">{character.mana_points}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-white/60">XP Ratio</span>
+                  <span className="text-yellow-400 font-mono">{character.xp_ratio}:1</span>
+                </div>
               </CardContent>
             </Card>
 
@@ -202,23 +219,6 @@ const CharacterSheet = () => {
       </main>
     </div>
   );
-};
-
-const StatBlock = ({ stat, value, modifier }) => (
-  <div className="text-center" data-testid={`stat-display-${stat}`}>
-    <div className="w-full aspect-square rounded-lg flex flex-col items-center justify-center mb-2" style={{ backgroundColor: `${STAT_COLORS[stat]}20` }}>
-      <span className="text-2xl font-mono font-bold" style={{ color: STAT_COLORS[stat] }}>{value}</span>
-      <span className="text-white/60 text-xs">{modifier}</span>
-    </div>
-    <p className="text-sm font-bold" style={{ color: STAT_COLORS[stat] }}>{stat}</p>
-  </div>
-);
-
-const StatRow = ({ label, value, color }) => (
-  <div className="flex items-center justify-between">
-    <span className="text-white/60">{label}</span>
-    <span className={`${color} font-mono`}>{value}</span>
-  </div>
-);
+}
 
 export default CharacterSheet;
