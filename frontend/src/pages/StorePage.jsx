@@ -138,7 +138,7 @@ const StorePage = () => {
             Cosmetics
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {cosmetics.map(renderItem)}
+            <ItemGrid items={cosmetics} purchasing={purchasing} isOwned={isOwned} getIcon={getIcon} getGradient={getGradient} onPurchase={handlePurchase} />
           </div>
         </section>
 
@@ -148,7 +148,7 @@ const StorePage = () => {
             Exclusive Content
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {content.map(renderItem)}
+            <ItemGrid items={content} purchasing={purchasing} isOwned={isOwned} getIcon={getIcon} getGradient={getGradient} onPurchase={handlePurchase} />
           </div>
         </section>
 
@@ -158,7 +158,7 @@ const StorePage = () => {
             Campaign Modules
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {campaigns.map(renderItem)}
+            <ItemGrid items={campaigns} purchasing={purchasing} isOwned={isOwned} getIcon={getIcon} getGradient={getGradient} onPurchase={handlePurchase} />
           </div>
         </section>
       </main>
@@ -167,3 +167,47 @@ const StorePage = () => {
 };
 
 export default StorePage;
+
+function ItemGrid({ items, purchasing, isOwned, getIcon, getGradient, onPurchase }) {
+  const elements = [];
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const owned = isOwned(item.item_id);
+    const Icon = getIcon(item);
+    
+    elements.push(
+      <Card key={item.item_id} className="bg-[#121212] border-white/5 card-hover" data-testid={"item-" + item.item_id}>
+        <CardContent className="p-6">
+          <div className={"w-12 h-12 rounded-lg bg-gradient-to-br flex items-center justify-center mb-4 " + getGradient(item.category)}>
+            <Icon className="w-6 h-6 text-white" />
+          </div>
+          <h3 className="font-cinzel text-lg font-bold text-white mb-1">{item.name}</h3>
+          <p className="text-white/50 text-sm mb-4">{item.description}</p>
+          <div className="flex items-center justify-between">
+            <span className="text-xl font-bold text-white">${item.price.toFixed(2)}</span>
+            {owned ? (
+              <Button disabled className="bg-green-500/20 text-green-400">
+                <Check className="w-4 h-4 mr-1" />
+                Owned
+              </Button>
+            ) : (
+              <Button 
+                className="btn-primary"
+                onClick={() => onPurchase(item.item_id)}
+                disabled={purchasing === item.item_id}
+                data-testid={"buy-" + item.item_id}
+              >
+                {purchasing === item.item_id ? (
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  "Buy Now"
+                )}
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+  return <>{elements}</>;
+}
