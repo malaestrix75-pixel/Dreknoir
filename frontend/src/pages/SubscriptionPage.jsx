@@ -96,66 +96,15 @@ const SubscriptionPage = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {Object.entries(tiers).map(([key, tier]) => {
-            const Icon = getIcon(key);
-            const isCurrentTier = user?.subscription_tier === key;
-            const canUpgrade = !isCurrentTier && tier.price > 0;
-            
-            return (
-              <Card key={key} className="bg-[#121212] border-white/10" data-testid={`tier-card-${key}`}>
-                {key === "hero" && (
-                  <div className="bg-blue-500 text-white text-xs text-center py-1 font-medium">
-                    MOST POPULAR
-                  </div>
-                )}
-                <CardContent className="p-6">
-                  <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${getGradient(key)} flex items-center justify-center mb-4`}>
-                    <Icon className="w-7 h-7 text-white" />
-                  </div>
-                  
-                  <h3 className="font-cinzel text-xl font-bold text-white mb-1">{tier.name}</h3>
-                  <div className="mb-4">
-                    <span className="text-3xl font-bold text-white">${tier.price.toFixed(2)}</span>
-                    {tier.price > 0 && <span className="text-white/50">/month</span>}
-                  </div>
-                  
-                  <ul className="space-y-3 mb-6">
-                    {(features[key] || []).map((feature) => (
-                      <li key={feature} className="flex items-start gap-2 text-sm">
-                        <Check className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" />
-                        <span className="text-white/70">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  
-                  {isCurrentTier ? (
-                    <Button className="w-full bg-white/10 text-white" disabled>
-                      Current Plan
-                    </Button>
-                  ) : canUpgrade ? (
-                    <Button 
-                      className={key === "hero" ? "w-full btn-primary" : "w-full bg-white/10 hover:bg-white/20 text-white"}
-                      onClick={() => handleSubscribe(key)}
-                      disabled={checkingOut === key}
-                      data-testid={`subscribe-${key}`}
-                    >
-                      {checkingOut === key ? (
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      ) : (
-                        <span className="flex items-center justify-center">
-                          Upgrade <ChevronRight className="w-4 h-4 ml-1" />
-                        </span>
-                      )}
-                    </Button>
-                  ) : (
-                    <Button className="w-full bg-white/5 text-white/50" disabled>
-                      Free Forever
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
+          <TierGrid 
+            tiers={tiers} 
+            user={user} 
+            checkingOut={checkingOut} 
+            getIcon={getIcon} 
+            getGradient={getGradient} 
+            features={features} 
+            onSubscribe={handleSubscribe} 
+          />
         </div>
       </main>
     </div>
@@ -163,3 +112,77 @@ const SubscriptionPage = () => {
 };
 
 export default SubscriptionPage;
+
+function TierGrid({ tiers, user, checkingOut, getIcon, getGradient, features, onSubscribe }) {
+  const elements = [];
+  const entries = Object.entries(tiers);
+  
+  for (let i = 0; i < entries.length; i++) {
+    const [key, tier] = entries[i];
+    const Icon = getIcon(key);
+    const isCurrentTier = user?.subscription_tier === key;
+    const canUpgrade = !isCurrentTier && tier.price > 0;
+    
+    elements.push(
+      <Card key={key} className="bg-[#121212] border-white/10" data-testid={"tier-card-" + key}>
+        {key === "hero" && (
+          <div className="bg-blue-500 text-white text-xs text-center py-1 font-medium">
+            MOST POPULAR
+          </div>
+        )}
+        <CardContent className="p-6">
+          <div className={"w-14 h-14 rounded-xl bg-gradient-to-br flex items-center justify-center mb-4 " + getGradient(key)}>
+            <Icon className="w-7 h-7 text-white" />
+          </div>
+          
+          <h3 className="font-cinzel text-xl font-bold text-white mb-1">{tier.name}</h3>
+          <div className="mb-4">
+            <span className="text-3xl font-bold text-white">${tier.price.toFixed(2)}</span>
+            {tier.price > 0 && <span className="text-white/50">/month</span>}
+          </div>
+          
+          <FeatureList featureItems={features[key] || []} />
+          
+          {isCurrentTier ? (
+            <Button className="w-full bg-white/10 text-white" disabled>
+              Current Plan
+            </Button>
+          ) : canUpgrade ? (
+            <Button 
+              className={key === "hero" ? "w-full btn-primary" : "w-full bg-white/10 hover:bg-white/20 text-white"}
+              onClick={() => onSubscribe(key)}
+              disabled={checkingOut === key}
+              data-testid={"subscribe-" + key}
+            >
+              {checkingOut === key ? (
+                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <span className="flex items-center justify-center">
+                  Upgrade <ChevronRight className="w-4 h-4 ml-1" />
+                </span>
+              )}
+            </Button>
+          ) : (
+            <Button className="w-full bg-white/5 text-white/50" disabled>
+              Free Forever
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+  return <>{elements}</>;
+}
+
+function FeatureList({ featureItems }) {
+  const elements = [];
+  for (let i = 0; i < featureItems.length; i++) {
+    elements.push(
+      <li key={i} className="flex items-start gap-2 text-sm">
+        <Check className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" />
+        <span className="text-white/70">{featureItems[i]}</span>
+      </li>
+    );
+  }
+  return <ul className="space-y-3 mb-6">{elements}</ul>;
+}
