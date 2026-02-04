@@ -58,6 +58,18 @@ const StorePage = () => {
   };
 
   if (loading) {
+    return (
+      <div className="min-h-screen bg-[#050505] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  const cosmetics = items.filter(i => i.category === "cosmetic");
+  const content = items.filter(i => i.category === "content");
+  const campaigns = items.filter(i => i.category === "campaign");
+
+  return (
     <div className="min-h-screen bg-[#050505]" data-testid="store-page">
       <header className="bg-black/80 backdrop-blur-md border-b border-white/5 sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
