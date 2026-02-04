@@ -42,11 +42,6 @@ const SubscriptionPage = () => {
     }
   };
 
-  const getIcon = (tier) => {
-    const icons = { free: Shield, adventurer: Sword, hero: Crown, legendary: Sparkles };
-    return icons[tier] || Shield;
-  };
-
   const getGradient = (tier) => {
     const gradients = {
       free: "from-gray-700 to-gray-600",
