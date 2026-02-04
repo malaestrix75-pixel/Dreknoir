@@ -13,67 +13,29 @@ function CharacterSheet() {
   const [character, setCharacter] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchCharacter();
-  }, [characterId]);
+  useEffect(() => { fetchCharacter(); }, [characterId]);
 
   const fetchCharacter = async () => {
     try {
-      const response = await axios.get(`${API}/characters/${characterId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await axios.get(`${API}/characters/${characterId}`, { headers: { Authorization: `Bearer ${token}` } });
       setCharacter(response.data);
-    } catch (error) {
-      console.error("Error fetching character:", error);
-    } finally {
-      setLoading(false);
-    }
+    } catch (error) { console.error("Error:", error); }
+    finally { setLoading(false); }
   };
 
-  const getStatColor = (stat) => {
-    const colors = { STR: "#ef4444", DEX: "#22c55e", CON: "#f97316", INT: "#3b82f6", WIS: "#a855f7", CHA: "#ec4899", LUCK: "#eab308" };
-    return colors[stat] || "#ffffff";
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#050505] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
-
-  if (!character) {
-    return (
-      <div className="min-h-screen bg-[#050505] flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-white/60 mb-4">Character not found</p>
-          <Link to="/dashboard"><Button className="btn-primary">Back to Dashboard</Button></Link>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <div className="min-h-screen bg-[#050505] flex items-center justify-center"><div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div></div>;
+  if (!character) return <div className="min-h-screen bg-[#050505] flex items-center justify-center"><p className="text-white/60">Not found</p><Link to="/dashboard"><Button className="btn-primary ml-4">Back</Button></Link></div>;
 
   const hpPercent = (character.current_hp / character.max_hp) * 100;
   const xpForNextLevel = character.level * 1000 * character.xp_ratio;
   const xpPercent = (character.experience / xpForNextLevel) * 100;
 
-  const statsArray = Object.entries(character.stats);
-
   return (
     <div className="min-h-screen bg-[#050505]" data-testid="character-sheet">
       <header className="bg-black/80 backdrop-blur-md border-b border-white/5 sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link to="/dashboard" className="flex items-center gap-2 text-white/60 hover:text-white" data-testid="back-to-dashboard">
-            <ArrowLeft className="w-4 h-4" />Back to Dashboard
-          </Link>
-          {character.active_adventure_id && (
-            <Link to={`/game/${character.active_adventure_id}`}>
-              <Button className="btn-primary" data-testid="continue-adventure">
-                <Sword className="w-4 h-4 mr-2" />Continue Adventure
-              </Button>
-            </Link>
-          )}
+          <Link to="/dashboard" className="flex items-center gap-2 text-white/60 hover:text-white"><ArrowLeft className="w-4 h-4" />Back</Link>
+          {character.active_adventure_id && <Link to={"/game/" + character.active_adventure_id}><Button className="btn-primary"><Sword className="w-4 h-4 mr-2" />Continue</Button></Link>}
         </div>
       </header>
 
@@ -83,14 +45,10 @@ function CharacterSheet() {
             <Card className="bg-[#121212] border-white/5">
               <CardContent className="p-6">
                 <div className="flex items-start gap-6">
-                  <div className="w-24 h-24 rounded-xl bg-gradient-to-br from-red-900 to-red-700 flex items-center justify-center">
-                    <Flame className="w-12 h-12 text-white" />
-                  </div>
+                  <div className="w-24 h-24 rounded-xl bg-gradient-to-br from-red-900 to-red-700 flex items-center justify-center"><Flame className="w-12 h-12 text-white" /></div>
                   <div className="flex-1">
-                    <h1 className="font-cinzel text-3xl font-bold text-white mb-1" data-testid="character-name">{character.name}</h1>
-                    <p className="text-white/60 mb-4">
-                      Level {character.level} {character.race.replace(/_/g, ' ')} {character.character_class}
-                    </p>
+                    <h1 className="font-cinzel text-3xl font-bold text-white mb-1">{character.name}</h1>
+                    <p className="text-white/60 mb-4">Level {character.level} {character.race.replace(/_/g, ' ')} {character.character_class}</p>
                     <div className="mb-3">
                       <div className="flex items-center justify-between text-sm mb-1">
                         <span className="flex items-center gap-1 text-red-400"><Heart className="w-4 h-4" />Health</span>
@@ -100,7 +58,7 @@ function CharacterSheet() {
                     </div>
                     <div>
                       <div className="flex items-center justify-between text-sm mb-1">
-                        <span className="flex items-center gap-1 text-yellow-400"><Star className="w-4 h-4" />Experience</span>
+                        <span className="flex items-center gap-1 text-yellow-400"><Star className="w-4 h-4" />XP</span>
                         <span className="text-white/60">{character.experience} / {xpForNextLevel}</span>
                       </div>
                       <Progress value={xpPercent} className="h-2 bg-white/10" />
@@ -111,42 +69,24 @@ function CharacterSheet() {
             </Card>
 
             <Card className="bg-[#121212] border-white/5">
-              <CardHeader>
-                <CardTitle className="font-cinzel text-xl text-white flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-blue-400" />Attributes
-                </CardTitle>
-              </CardHeader>
+              <CardHeader><CardTitle className="font-cinzel text-xl text-white flex items-center gap-2"><Shield className="w-5 h-5 text-blue-400" />Attributes</CardTitle></CardHeader>
               <CardContent>
                 <div className="grid grid-cols-7 gap-4">
-                  {statsArray.map((entry) => {
-                    const stat = entry[0];
-                    const value = entry[1];
-                    const modifier = Math.floor((value - 10) / 2);
-                    const modString = modifier >= 0 ? "+" + modifier : String(modifier);
-                    return (
-                      <div key={stat} className="text-center" data-testid={`stat-display-${stat}`}>
-                        <div className="w-full aspect-square rounded-lg flex flex-col items-center justify-center mb-2" style={{ backgroundColor: getStatColor(stat) + "20" }}>
-                          <span className="text-2xl font-mono font-bold" style={{ color: getStatColor(stat) }}>{value}</span>
-                          <span className="text-white/60 text-xs">{modString}</span>
-                        </div>
-                        <p className="text-sm font-bold" style={{ color: getStatColor(stat) }}>{stat}</p>
-                      </div>
-                    );
-                  })}
+                  <StatBlock stat="STR" value={character.stats.STR} color="#ef4444" />
+                  <StatBlock stat="DEX" value={character.stats.DEX} color="#22c55e" />
+                  <StatBlock stat="CON" value={character.stats.CON} color="#f97316" />
+                  <StatBlock stat="INT" value={character.stats.INT} color="#3b82f6" />
+                  <StatBlock stat="WIS" value={character.stats.WIS} color="#a855f7" />
+                  <StatBlock stat="CHA" value={character.stats.CHA} color="#ec4899" />
+                  <StatBlock stat="LUCK" value={character.stats.LUCK} color="#eab308" />
                 </div>
               </CardContent>
             </Card>
 
             {character.backstory && (
               <Card className="bg-[#121212] border-white/5">
-                <CardHeader>
-                  <CardTitle className="font-cinzel text-xl text-white flex items-center gap-2">
-                    <Scroll className="w-5 h-5 text-amber-400" />Backstory
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-white/70 leading-relaxed">{character.backstory}</p>
-                </CardContent>
+                <CardHeader><CardTitle className="font-cinzel text-xl text-white flex items-center gap-2"><Scroll className="w-5 h-5 text-amber-400" />Backstory</CardTitle></CardHeader>
+                <CardContent><p className="text-white/70 leading-relaxed">{character.backstory}</p></CardContent>
               </Card>
             )}
           </div>
@@ -155,63 +95,26 @@ function CharacterSheet() {
             <Card className="bg-[#121212] border-white/5">
               <CardHeader><CardTitle className="font-cinzel text-lg text-white">Combat</CardTitle></CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-white/60">Combat Points</span>
-                  <span className="text-purple-400 font-mono">{character.combat_points}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-white/60">Mana Points</span>
-                  <span className="text-blue-400 font-mono">{character.mana_points}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-white/60">XP Ratio</span>
-                  <span className="text-yellow-400 font-mono">{character.xp_ratio}:1</span>
-                </div>
+                <div className="flex items-center justify-between"><span className="text-white/60">Combat Points</span><span className="text-purple-400 font-mono">{character.combat_points}</span></div>
+                <div className="flex items-center justify-between"><span className="text-white/60">Mana Points</span><span className="text-blue-400 font-mono">{character.mana_points}</span></div>
+                <div className="flex items-center justify-between"><span className="text-white/60">XP Ratio</span><span className="text-yellow-400 font-mono">{character.xp_ratio}:1</span></div>
               </CardContent>
             </Card>
 
             <Card className="bg-[#121212] border-white/5">
-              <CardHeader>
-                <CardTitle className="font-cinzel text-lg text-white flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-400" />Abilities
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  {character.abilities.map((ability) => (
-                    <div key={ability} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{ability}</div>
-                  ))}
-                </div>
-              </CardContent>
+              <CardHeader><CardTitle className="font-cinzel text-lg text-white flex items-center gap-2"><Sparkles className="w-4 h-4 text-purple-400" />Abilities</CardTitle></CardHeader>
+              <CardContent><AbilityList abilities={character.abilities} /></CardContent>
             </Card>
 
             <Card className="bg-[#121212] border-white/5">
               <CardHeader><CardTitle className="font-cinzel text-lg text-white">Skills</CardTitle></CardHeader>
-              <CardContent>
-                <div className="flex flex-wrap gap-2">
-                  {character.skills.map((skill) => (
-                    <span key={skill} className="px-3 py-1 bg-blue-500/10 text-blue-400 rounded-full text-sm">{skill}</span>
-                  ))}
-                </div>
-              </CardContent>
+              <CardContent><SkillList skills={character.skills} /></CardContent>
             </Card>
 
             <Card className="bg-[#121212] border-white/5">
-              <CardHeader>
-                <CardTitle className="font-cinzel text-lg text-white flex items-center gap-2">
-                  <Package className="w-4 h-4 text-amber-400" />Inventory
-                </CardTitle>
-              </CardHeader>
+              <CardHeader><CardTitle className="font-cinzel text-lg text-white flex items-center gap-2"><Package className="w-4 h-4 text-amber-400" />Inventory</CardTitle></CardHeader>
               <CardContent>
-                {character.inventory.length === 0 ? (
-                  <p className="text-white/40 text-sm text-center py-4">No items yet</p>
-                ) : (
-                  <div className="space-y-2">
-                    {character.inventory.map((item, idx) => (
-                      <div key={idx} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{item.name}</div>
-                    ))}
-                  </div>
-                )}
+                {character.inventory.length === 0 ? <p className="text-white/40 text-sm text-center py-4">No items</p> : <InventoryList items={character.inventory} />}
               </CardContent>
             </Card>
           </div>
@@ -219,6 +122,32 @@ function CharacterSheet() {
       </main>
     </div>
   );
+}
+
+function StatBlock({ stat, value, color }) {
+  const modifier = Math.floor((value - 10) / 2);
+  const modString = modifier >= 0 ? "+" + modifier : String(modifier);
+  return (
+    <div className="text-center">
+      <div className="w-full aspect-square rounded-lg flex flex-col items-center justify-center mb-2" style={{ backgroundColor: color + "20" }}>
+        <span className="text-2xl font-mono font-bold" style={{ color: color }}>{value}</span>
+        <span className="text-white/60 text-xs">{modString}</span>
+      </div>
+      <p className="text-sm font-bold" style={{ color: color }}>{stat}</p>
+    </div>
+  );
+}
+
+function AbilityList({ abilities }) {
+  return <div className="space-y-2">{abilities.map(function(ab) { return <div key={ab} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{ab}</div>; })}</div>;
+}
+
+function SkillList({ skills }) {
+  return <div className="flex flex-wrap gap-2">{skills.map(function(sk) { return <span key={sk} className="px-3 py-1 bg-blue-500/10 text-blue-400 rounded-full text-sm">{sk}</span>; })}</div>;
+}
+
+function InventoryList({ items }) {
+  return <div className="space-y-2">{items.map(function(item, idx) { return <div key={idx} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{item.name}</div>; })}</div>;
 }
 
 export default CharacterSheet;
