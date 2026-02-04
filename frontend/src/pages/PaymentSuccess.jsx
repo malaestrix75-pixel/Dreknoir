@@ -15,40 +15,44 @@ const PaymentSuccess = ({ type }) => {
   const sessionId = searchParams.get("session_id");
 
   useEffect(() => {
-    if (sessionId) {
-      pollPaymentStatus();
-    } else {
+    if (!sessionId) {
       setStatus("error");
-    }
-  }, [sessionId]);
-
-  const pollPaymentStatus = async () => {
-    if (attempts >= 10) {
-      setStatus("timeout");
       return;
     }
 
-    try {
-      const response = await axios.get(`${API}/checkout/status/${sessionId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+    let localAttempts = 0;
+    
+    const pollPaymentStatus = async () => {
+      if (localAttempts >= 10) {
+        setStatus("timeout");
+        return;
+      }
 
-      if (response.data.payment_status === "paid" || response.data.status === "completed") {
-        setStatus("success");
-        await refreshUser();
-      } else if (response.data.status === "expired") {
-        setStatus("error");
-      } else {
-        // Keep polling
-        setAttempts((a) => a + 1);
+      try {
+        const response = await axios.get(`${API}/checkout/status/${sessionId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (response.data.payment_status === "paid" || response.data.status === "completed") {
+          setStatus("success");
+          await refreshUser();
+        } else if (response.data.status === "expired") {
+          setStatus("error");
+        } else {
+          localAttempts += 1;
+          setAttempts(localAttempts);
+          setTimeout(pollPaymentStatus, 2000);
+        }
+      } catch (error) {
+        console.error("Error checking payment:", error);
+        localAttempts += 1;
+        setAttempts(localAttempts);
         setTimeout(pollPaymentStatus, 2000);
       }
-    } catch (error) {
-      console.error("Error checking payment:", error);
-      setAttempts((a) => a + 1);
-      setTimeout(pollPaymentStatus, 2000);
-    }
-  };
+    };
+
+    pollPaymentStatus();
+  }, [sessionId, token, refreshUser]);
 
   return (
     <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6" data-testid="payment-success">
