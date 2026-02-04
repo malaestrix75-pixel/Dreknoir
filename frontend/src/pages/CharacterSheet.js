@@ -23,19 +23,63 @@ function CharacterSheet() {
     finally { setLoading(false); }
   };
 
-  if (loading) return <div className="min-h-screen bg-[#050505] flex items-center justify-center"><div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div></div>;
-  if (!character) return <div className="min-h-screen bg-[#050505] flex items-center justify-center"><p className="text-white/60">Not found</p><Link to="/dashboard"><Button className="btn-primary ml-4">Back</Button></Link></div>;
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#050505] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+  
+  if (!character) {
+    return (
+      <div className="min-h-screen bg-[#050505] flex items-center justify-center">
+        <p className="text-white/60">Not found</p>
+        <Link to="/dashboard"><Button className="btn-primary ml-4">Back</Button></Link>
+      </div>
+    );
+  }
 
   const hpPercent = (character.current_hp / character.max_hp) * 100;
   const xpForNextLevel = character.level * 1000 * character.xp_ratio;
   const xpPercent = (character.experience / xpForNextLevel) * 100;
 
+  // Build abilities without map
+  const abilityItems = [];
+  for (let i = 0; i < character.abilities.length; i++) {
+    abilityItems.push(
+      <div key={i} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{character.abilities[i]}</div>
+    );
+  }
+
+  // Build skills without map
+  const skillItems = [];
+  for (let i = 0; i < character.skills.length; i++) {
+    skillItems.push(
+      <span key={i} className="px-3 py-1 bg-blue-500/10 text-blue-400 rounded-full text-sm">{character.skills[i]}</span>
+    );
+  }
+
+  // Build inventory without map
+  const inventoryItems = [];
+  for (let i = 0; i < character.inventory.length; i++) {
+    inventoryItems.push(
+      <div key={i} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{character.inventory[i].name}</div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#050505]" data-testid="character-sheet">
       <header className="bg-black/80 backdrop-blur-md border-b border-white/5 sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link to="/dashboard" className="flex items-center gap-2 text-white/60 hover:text-white"><ArrowLeft className="w-4 h-4" />Back</Link>
-          {character.active_adventure_id && <Link to={"/game/" + character.active_adventure_id}><Button className="btn-primary"><Sword className="w-4 h-4 mr-2" />Continue</Button></Link>}
+          <Link to="/dashboard" className="flex items-center gap-2 text-white/60 hover:text-white">
+            <ArrowLeft className="w-4 h-4" />Back
+          </Link>
+          {character.active_adventure_id && (
+            <Link to={"/game/" + character.active_adventure_id}>
+              <Button className="btn-primary"><Sword className="w-4 h-4 mr-2" />Continue</Button>
+            </Link>
+          )}
         </div>
       </header>
 
@@ -45,7 +89,9 @@ function CharacterSheet() {
             <Card className="bg-[#121212] border-white/5">
               <CardContent className="p-6">
                 <div className="flex items-start gap-6">
-                  <div className="w-24 h-24 rounded-xl bg-gradient-to-br from-red-900 to-red-700 flex items-center justify-center"><Flame className="w-12 h-12 text-white" /></div>
+                  <div className="w-24 h-24 rounded-xl bg-gradient-to-br from-red-900 to-red-700 flex items-center justify-center">
+                    <Flame className="w-12 h-12 text-white" />
+                  </div>
                   <div className="flex-1">
                     <h1 className="font-cinzel text-3xl font-bold text-white mb-1">{character.name}</h1>
                     <p className="text-white/60 mb-4">Level {character.level} {character.race.replace(/_/g, ' ')} {character.character_class}</p>
@@ -103,18 +149,22 @@ function CharacterSheet() {
 
             <Card className="bg-[#121212] border-white/5">
               <CardHeader><CardTitle className="font-cinzel text-lg text-white flex items-center gap-2"><Sparkles className="w-4 h-4 text-purple-400" />Abilities</CardTitle></CardHeader>
-              <CardContent><AbilityList abilities={character.abilities} /></CardContent>
+              <CardContent><div className="space-y-2">{abilityItems}</div></CardContent>
             </Card>
 
             <Card className="bg-[#121212] border-white/5">
               <CardHeader><CardTitle className="font-cinzel text-lg text-white">Skills</CardTitle></CardHeader>
-              <CardContent><SkillList skills={character.skills} /></CardContent>
+              <CardContent><div className="flex flex-wrap gap-2">{skillItems}</div></CardContent>
             </Card>
 
             <Card className="bg-[#121212] border-white/5">
               <CardHeader><CardTitle className="font-cinzel text-lg text-white flex items-center gap-2"><Package className="w-4 h-4 text-amber-400" />Inventory</CardTitle></CardHeader>
               <CardContent>
-                {character.inventory.length === 0 ? <p className="text-white/40 text-sm text-center py-4">No items</p> : <InventoryList items={character.inventory} />}
+                {character.inventory.length === 0 ? (
+                  <p className="text-white/40 text-sm text-center py-4">No items</p>
+                ) : (
+                  <div className="space-y-2">{inventoryItems}</div>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -124,30 +174,18 @@ function CharacterSheet() {
   );
 }
 
-function StatBlock({ stat, value, color }) {
-  const modifier = Math.floor((value - 10) / 2);
+function StatBlock(props) {
+  const modifier = Math.floor((props.value - 10) / 2);
   const modString = modifier >= 0 ? "+" + modifier : String(modifier);
   return (
     <div className="text-center">
-      <div className="w-full aspect-square rounded-lg flex flex-col items-center justify-center mb-2" style={{ backgroundColor: color + "20" }}>
-        <span className="text-2xl font-mono font-bold" style={{ color: color }}>{value}</span>
+      <div className="w-full aspect-square rounded-lg flex flex-col items-center justify-center mb-2" style={{ backgroundColor: props.color + "20" }}>
+        <span className="text-2xl font-mono font-bold" style={{ color: props.color }}>{props.value}</span>
         <span className="text-white/60 text-xs">{modString}</span>
       </div>
-      <p className="text-sm font-bold" style={{ color: color }}>{stat}</p>
+      <p className="text-sm font-bold" style={{ color: props.color }}>{props.stat}</p>
     </div>
   );
-}
-
-function AbilityList({ abilities }) {
-  return <div className="space-y-2">{abilities.map(function(ab) { return <div key={ab} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{ab}</div>; })}</div>;
-}
-
-function SkillList({ skills }) {
-  return <div className="flex flex-wrap gap-2">{skills.map(function(sk) { return <span key={sk} className="px-3 py-1 bg-blue-500/10 text-blue-400 rounded-full text-sm">{sk}</span>; })}</div>;
-}
-
-function InventoryList({ items }) {
-  return <div className="space-y-2">{items.map(function(item, idx) { return <div key={idx} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{item.name}</div>; })}</div>;
 }
 
 export default CharacterSheet;
