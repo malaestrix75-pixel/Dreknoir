@@ -134,14 +134,11 @@ function ItemGrid({ items, purchasing, isOwned, getIcon, getGradient, onPurchase
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
     const owned = isOwned(item.item_id);
-    const Icon = getIcon(item);
     
     elements.push(
       <Card key={item.item_id} className="bg-[#121212] border-white/5 card-hover" data-testid={"item-" + item.item_id}>
         <CardContent className="p-6">
-          <div className={"w-12 h-12 rounded-lg bg-gradient-to-br flex items-center justify-center mb-4 " + getGradient(item.category)}>
-            <Icon className="w-6 h-6 text-white" />
-          </div>
+          <ItemIcon category={item.category} itemId={item.item_id} getGradient={getGradient} />
           <h3 className="font-cinzel text-lg font-bold text-white mb-1">{item.name}</h3>
           <p className="text-white/50 text-sm mb-4">{item.description}</p>
           <div className="flex items-center justify-between">
@@ -171,4 +168,33 @@ function ItemGrid({ items, purchasing, isOwned, getIcon, getGradient, onPurchase
     );
   }
   return <>{elements}</>;
+}
+
+function ItemIcon({ category, itemId, getGradient }) {
+  if (category === "campaign") {
+    return (
+      <div className={"w-12 h-12 rounded-lg bg-gradient-to-br flex items-center justify-center mb-4 " + getGradient(category)}>
+        <Map className="w-6 h-6 text-white" />
+      </div>
+    );
+  }
+  if (category === "content") {
+    return (
+      <div className={"w-12 h-12 rounded-lg bg-gradient-to-br flex items-center justify-center mb-4 " + getGradient(category)}>
+        <Lock className="w-6 h-6 text-white" />
+      </div>
+    );
+  }
+  if (itemId.includes("dice")) {
+    return (
+      <div className={"w-12 h-12 rounded-lg bg-gradient-to-br flex items-center justify-center mb-4 " + getGradient(category)}>
+        <Dice6 className="w-6 h-6 text-white" />
+      </div>
+    );
+  }
+  return (
+    <div className={"w-12 h-12 rounded-lg bg-gradient-to-br flex items-center justify-center mb-4 " + getGradient(category)}>
+      <Palette className="w-6 h-6 text-white" />
+    </div>
+  );
 }
