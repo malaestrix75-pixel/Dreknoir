@@ -165,15 +165,27 @@ function StatBlock(props) {
 }
 
 function AbilityList(props) {
-  return <div className="space-y-2">{props.items.map((ab, i) => <div key={i} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{ab}</div>)}</div>;
+  const elements = [];
+  for (let i = 0; i < props.items.length; i++) {
+    elements.push(<div key={i} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{props.items[i]}</div>);
+  }
+  return <div className="space-y-2">{elements}</div>;
 }
 
 function SkillList(props) {
-  return <div className="flex flex-wrap gap-2">{props.items.map((sk, i) => <span key={i} className="px-3 py-1 bg-blue-500/10 text-blue-400 rounded-full text-sm">{sk}</span>)}</div>;
+  const elements = [];
+  for (let i = 0; i < props.items.length; i++) {
+    elements.push(<span key={i} className="px-3 py-1 bg-blue-500/10 text-blue-400 rounded-full text-sm">{props.items[i]}</span>);
+  }
+  return <div className="flex flex-wrap gap-2">{elements}</div>;
 }
 
 function InventoryList(props) {
-  return <div className="space-y-2">{props.items.map((item, i) => <div key={i} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{item.name}</div>)}</div>;
+  const elements = [];
+  for (let i = 0; i < props.items.length; i++) {
+    elements.push(<div key={i} className="px-3 py-2 bg-white/5 rounded-lg text-white/70 text-sm">{props.items[i].name}</div>);
+  }
+  return <div className="space-y-2">{elements}</div>;
 }
 
 export default CharacterSheet;

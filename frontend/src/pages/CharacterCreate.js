@@ -217,7 +217,12 @@ function StepBubble(props) {
 
 function RaceSelector(props) {
   const keys = Object.keys(props.races);
-  return keys.map((key) => <RaceCard key={key} raceKey={key} race={props.races[key]} selected={props.selected} onSelect={props.onSelect} />);
+  const elements = [];
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i];
+    elements.push(<RaceCard key={key} raceKey={key} race={props.races[key]} selected={props.selected} onSelect={props.onSelect} />);
+  }
+  return <>{elements}</>;
 }
 
 function RaceCard(props) {
@@ -238,7 +243,12 @@ function RaceCard(props) {
 
 function ClassSelector(props) {
   const keys = Object.keys(props.classes);
-  return keys.map((key) => <ClassCard key={key} classKey={key} cls={props.classes[key]} selected={props.selected} onSelect={props.onSelect} />);
+  const elements = [];
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i];
+    elements.push(<ClassCard key={key} classKey={key} cls={props.classes[key]} selected={props.selected} onSelect={props.onSelect} />);
+  }
+  return <>{elements}</>;
 }
 
 function ClassCard(props) {
