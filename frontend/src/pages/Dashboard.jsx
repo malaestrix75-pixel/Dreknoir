@@ -194,44 +194,7 @@ const Dashboard = () => {
               </Card>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {characters.map((char) => (
-                  <Link to={`/characters/${char.character_id}`} key={char.character_id}>
-                    <Card className="bg-[#121212] border-white/5 card-hover" data-testid={`character-card-${char.character_id}`}>
-                      <CardContent className="p-6">
-                        <div className="flex items-start justify-between mb-4">
-                          <div>
-                            <h3 className="font-cinzel text-xl font-bold text-white">{char.name}</h3>
-                            <p className="text-white/50 text-sm">
-                              Level {char.level} {char.race.replace(/_/g, ' ')} {char.character_class}
-                            </p>
-                          </div>
-                          {char.active_adventure_id && (
-                            <span className="px-2 py-1 bg-green-500/20 text-green-400 text-xs rounded-full">
-                              In Adventure
-                            </span>
-                          )}
-                        </div>
-                        
-                        <div className="grid grid-cols-7 gap-2 mb-4">
-                          {["STR", "DEX", "CON", "INT", "WIS", "CHA", "LUCK"].map((stat) => (
-                            <div key={stat} className="text-center">
-                              <p className={`text-xs stat-${stat.toLowerCase()}`}>{stat}</p>
-                              <p className="text-white font-mono text-sm">{char.stats[stat]}</p>
-                            </div>
-                          ))}
-                        </div>
-                        
-                        <div className="flex items-center justify-between text-sm">
-                          <div className="flex items-center gap-4">
-                            <span className="text-red-400">HP: {char.current_hp}/{char.max_hp}</span>
-                            <span className="text-blue-400">MP: {char.mana_points}</span>
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-white/30" />
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                ))}
+                <CharacterGrid characters={characters} />
               </div>
             )}
           </div>
@@ -242,3 +205,55 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+
+function CharacterGrid({ characters }) {
+  const elements = [];
+  for (let i = 0; i < characters.length; i++) {
+    const char = characters[i];
+    elements.push(
+      <Link to={"/characters/" + char.character_id} key={char.character_id}>
+        <Card className="bg-[#121212] border-white/5 card-hover" data-testid={"character-card-" + char.character_id}>
+          <CardContent className="p-6">
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <h3 className="font-cinzel text-xl font-bold text-white">{char.name}</h3>
+                <p className="text-white/50 text-sm">
+                  Level {char.level} {char.race.replace(/_/g, ' ')} {char.character_class}
+                </p>
+              </div>
+              {char.active_adventure_id && (
+                <span className="px-2 py-1 bg-green-500/20 text-green-400 text-xs rounded-full">
+                  In Adventure
+                </span>
+              )}
+            </div>
+            <StatGrid stats={char.stats} />
+            <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center gap-4">
+                <span className="text-red-400">HP: {char.current_hp}/{char.max_hp}</span>
+                <span className="text-blue-400">MP: {char.mana_points}</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-white/30" />
+            </div>
+          </CardContent>
+        </Card>
+      </Link>
+    );
+  }
+  return <>{elements}</>;
+}
+
+function StatGrid({ stats }) {
+  const statNames = ["STR", "DEX", "CON", "INT", "WIS", "CHA", "LUCK"];
+  const elements = [];
+  for (let i = 0; i < statNames.length; i++) {
+    const stat = statNames[i];
+    elements.push(
+      <div key={stat} className="text-center">
+        <p className={"text-xs stat-" + stat.toLowerCase()}>{stat}</p>
+        <p className="text-white font-mono text-sm">{stats[stat]}</p>
+      </div>
+    );
+  }
+  return <div className="grid grid-cols-7 gap-2 mb-4">{elements}</div>;
+}
