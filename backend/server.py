@@ -498,7 +498,8 @@ async def create_character(character: CharacterCreate, request: Request):
     await db.characters.insert_one(char_doc)
     
     # Remove _id before returning
-    del char_doc["_id"] if "_id" in char_doc else None
+    if "_id" in char_doc:
+        del char_doc["_id"]
     return char_doc
 
 @api_router.get("/characters")
