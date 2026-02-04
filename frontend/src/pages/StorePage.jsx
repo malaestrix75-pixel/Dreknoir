@@ -4,10 +4,7 @@ import { useAuth, API } from "../App";
 import axios from "axios";
 import { Button } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
-import { 
-  ArrowLeft, ShoppingBag, Palette, Dice6, Map, 
-  Check, Lock
-} from "lucide-react";
+import { ArrowLeft, ShoppingBag, Palette, Dice6, Map, Check, Lock } from "lucide-react";
 
 const StorePage = () => {
   const { user, token } = useAuth();
@@ -45,19 +42,20 @@ const StorePage = () => {
     }
   };
 
-  const categoryIcons = {
-    cosmetic: Palette,
-    content: Lock,
-    campaign: Map,
-  };
-
-  const categoryColors = {
-    cosmetic: "from-purple-700 to-purple-600",
-    content: "from-red-700 to-red-600",
-    campaign: "from-blue-700 to-blue-600",
-  };
-
   const isOwned = (itemId) => user?.purchased_items?.includes(itemId);
+
+  const getIcon = (item) => {
+    if (item.category === "campaign") return Map;
+    if (item.category === "content") return Lock;
+    if (item.item_id.includes("dice")) return Dice6;
+    return Palette;
+  };
+
+  const getGradient = (category) => {
+    if (category === "campaign") return "from-blue-700 to-blue-600";
+    if (category === "content") return "from-red-700 to-red-600";
+    return "from-purple-700 to-purple-600";
+  };
 
   if (loading) {
     return (
@@ -67,15 +65,51 @@ const StorePage = () => {
     );
   }
 
-  const groupedItems = {
-    cosmetic: items.filter(i => i.category === "cosmetic"),
-    content: items.filter(i => i.category === "content"),
-    campaign: items.filter(i => i.category === "campaign"),
+  const cosmetics = items.filter(i => i.category === "cosmetic");
+  const content = items.filter(i => i.category === "content");
+  const campaigns = items.filter(i => i.category === "campaign");
+
+  const renderItem = (item) => {
+    const owned = isOwned(item.item_id);
+    const Icon = getIcon(item);
+    
+    return (
+      <Card key={item.item_id} className="bg-[#121212] border-white/5 card-hover" data-testid={`item-${item.item_id}`}>
+        <CardContent className="p-6">
+          <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${getGradient(item.category)} flex items-center justify-center mb-4`}>
+            <Icon className="w-6 h-6 text-white" />
+          </div>
+          <h3 className="font-cinzel text-lg font-bold text-white mb-1">{item.name}</h3>
+          <p className="text-white/50 text-sm mb-4">{item.description}</p>
+          <div className="flex items-center justify-between">
+            <span className="text-xl font-bold text-white">${item.price.toFixed(2)}</span>
+            {owned ? (
+              <Button disabled className="bg-green-500/20 text-green-400">
+                <Check className="w-4 h-4 mr-1" />
+                Owned
+              </Button>
+            ) : (
+              <Button 
+                className="btn-primary"
+                onClick={() => handlePurchase(item.item_id)}
+                disabled={purchasing === item.item_id}
+                data-testid={`buy-${item.item_id}`}
+              >
+                {purchasing === item.item_id ? (
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  "Buy Now"
+                )}
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    );
   };
 
   return (
     <div className="min-h-screen bg-[#050505]" data-testid="store-page">
-      {/* Header */}
       <header className="bg-black/80 backdrop-blur-md border-b border-white/5 sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link to="/dashboard" className="flex items-center gap-2 text-white/60 hover:text-white" data-testid="back-to-dashboard">
@@ -98,143 +132,33 @@ const StorePage = () => {
           </p>
         </div>
 
-        {/* Cosmetics */}
         <section className="mb-12">
           <h2 className="font-cinzel text-2xl font-bold text-white mb-6 flex items-center gap-2">
             <Palette className="w-6 h-6 text-purple-400" />
             Cosmetics
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {groupedItems.cosmetic.map((item) => {
-              const owned = isOwned(item.item_id);
-              return (
-                <Card key={item.item_id} className="bg-[#121212] border-white/5 card-hover" data-testid={`item-${item.item_id}`}>
-                  <CardContent className="p-6">
-                    <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${categoryColors.cosmetic} flex items-center justify-center mb-4`}>
-                      {item.item_id.includes("dice") ? <Dice6 className="w-6 h-6 text-white" /> : <Palette className="w-6 h-6 text-white" />}
-                    </div>
-                    <h3 className="font-cinzel text-lg font-bold text-white mb-1">{item.name}</h3>
-                    <p className="text-white/50 text-sm mb-4">{item.description}</p>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xl font-bold text-white">${item.price.toFixed(2)}</span>
-                      {owned ? (
-                        <Button disabled className="bg-green-500/20 text-green-400">
-                          <Check className="w-4 h-4 mr-1" />
-                          Owned
-                        </Button>
-                      ) : (
-                        <Button 
-                          className="btn-primary"
-                          onClick={() => handlePurchase(item.item_id)}
-                          disabled={purchasing === item.item_id}
-                          data-testid={`buy-${item.item_id}`}
-                        >
-                          {purchasing === item.item_id ? (
-                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          ) : (
-                            "Buy Now"
-                          )}
-                        </Button>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+            {cosmetics.map(renderItem)}
           </div>
         </section>
 
-        {/* Content Unlocks */}
         <section className="mb-12">
           <h2 className="font-cinzel text-2xl font-bold text-white mb-6 flex items-center gap-2">
             <Lock className="w-6 h-6 text-red-400" />
             Exclusive Content
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {groupedItems.content.map((item) => {
-              const owned = isOwned(item.item_id);
-              return (
-                <Card key={item.item_id} className="bg-[#121212] border-white/5 card-hover" data-testid={`item-${item.item_id}`}>
-                  <CardContent className="p-6">
-                    <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${categoryColors.content} flex items-center justify-center mb-4`}>
-                      <Lock className="w-6 h-6 text-white" />
-                    </div>
-                    <h3 className="font-cinzel text-lg font-bold text-white mb-1">{item.name}</h3>
-                    <p className="text-white/50 text-sm mb-4">{item.description}</p>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xl font-bold text-white">${item.price.toFixed(2)}</span>
-                      {owned ? (
-                        <Button disabled className="bg-green-500/20 text-green-400">
-                          <Check className="w-4 h-4 mr-1" />
-                          Owned
-                        </Button>
-                      ) : (
-                        <Button 
-                          className="btn-primary"
-                          onClick={() => handlePurchase(item.item_id)}
-                          disabled={purchasing === item.item_id}
-                          data-testid={`buy-${item.item_id}`}
-                        >
-                          {purchasing === item.item_id ? (
-                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          ) : (
-                            "Unlock"
-                          )}
-                        </Button>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+            {content.map(renderItem)}
           </div>
         </section>
 
-        {/* Campaigns */}
         <section>
           <h2 className="font-cinzel text-2xl font-bold text-white mb-6 flex items-center gap-2">
             <Map className="w-6 h-6 text-blue-400" />
             Campaign Modules
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {groupedItems.campaign.map((item) => {
-              const owned = isOwned(item.item_id);
-              return (
-                <Card key={item.item_id} className="bg-[#121212] border-white/5 card-hover" data-testid={`item-${item.item_id}`}>
-                  <CardContent className="p-6 flex gap-6">
-                    <div className={`w-20 h-20 rounded-lg bg-gradient-to-br ${categoryColors.campaign} flex items-center justify-center flex-shrink-0`}>
-                      <Map className="w-10 h-10 text-white" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-cinzel text-xl font-bold text-white mb-1">{item.name}</h3>
-                      <p className="text-white/50 text-sm mb-4">{item.description}</p>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xl font-bold text-white">${item.price.toFixed(2)}</span>
-                        {owned ? (
-                          <Button disabled className="bg-green-500/20 text-green-400">
-                            <Check className="w-4 h-4 mr-1" />
-                            Owned
-                          </Button>
-                        ) : (
-                          <Button 
-                            className="btn-primary"
-                            onClick={() => handlePurchase(item.item_id)}
-                            disabled={purchasing === item.item_id}
-                            data-testid={`buy-${item.item_id}`}
-                          >
-                            {purchasing === item.item_id ? (
-                              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                            ) : (
-                              "Purchase"
-                            )}
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+            {campaigns.map(renderItem)}
           </div>
         </section>
       </main>
