@@ -8,9 +8,7 @@ import { Input } from "../components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { ArrowLeft, Send, Dice6, Users, Play, Square, Sparkles, Sword, Shield, RefreshCw } from "lucide-react";
 
-const DICE_TYPES = ["d4", "d6", "d8", "d10", "d12", "d20", "d100"];
-
-const GameSession = () => {
+function GameSession() {
   const { sessionId } = useParams();
   const { user, token } = useAuth();
   const navigate = useNavigate();
@@ -25,6 +23,9 @@ const GameSession = () => {
   const [lastRoll, setLastRoll] = useState(null);
   const messagesEndRef = useRef(null);
   const pollingRef = useRef(null);
+
+  const diceTypes = ["d4", "d6", "d8", "d10", "d12", "d20", "d100"];
+  const diceCountOptions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   useEffect(() => {
     fetchSession();
@@ -92,7 +93,7 @@ const GameSession = () => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setLastRoll(response.data);
-      const rollMessage = `🎲 Rolled ${diceCount}${selectedDice}: [${response.data.results.join(", ")}] = ${response.data.total}`;
+      const rollMessage = "🎲 Rolled " + diceCount + selectedDice + ": [" + response.data.results.join(", ") + "] = " + response.data.total;
       await axios.post(
         `${API}/sessions/${sessionId}/message`,
         { message: rollMessage, action_type: "dice_roll" },
@@ -190,25 +191,27 @@ const GameSession = () => {
                   <p className="text-white/40">The adventure awaits. Send your first message to the Keeper...</p>
                 </div>
               ) : (
-                messages.map((msg) => (
-                  <div key={msg.msg_id} className={`flex ${msg.is_gm ? "justify-start" : "justify-end"}`} data-testid={`message-${msg.msg_id}`}>
-                    <div className={`max-w-[80%] rounded-xl px-4 py-3 ${
-                      msg.is_gm
-                        ? "bg-gradient-to-br from-purple-900/40 to-purple-900/20 border border-purple-500/20"
-                        : msg.action_type === "dice_roll"
-                        ? "bg-gradient-to-br from-yellow-900/40 to-yellow-900/20 border border-yellow-500/20"
-                        : "bg-white/5 border border-white/10"
-                    }`}>
-                      <div className="flex items-center gap-2 mb-1">
-                        {msg.is_gm && <Sparkles className="w-4 h-4 text-purple-400" />}
-                        <span className={`text-xs font-medium ${msg.is_gm ? "text-purple-400" : "text-white/50"}`}>
-                          {msg.character_name || msg.user_name}
-                        </span>
+                messages.map((msg) => {
+                  const isGM = msg.is_gm;
+                  const isDice = msg.action_type === "dice_roll";
+                  let msgClass = "bg-white/5 border border-white/10";
+                  if (isGM) msgClass = "bg-gradient-to-br from-purple-900/40 to-purple-900/20 border border-purple-500/20";
+                  if (isDice) msgClass = "bg-gradient-to-br from-yellow-900/40 to-yellow-900/20 border border-yellow-500/20";
+                  
+                  return (
+                    <div key={msg.msg_id} className={isGM ? "flex justify-start" : "flex justify-end"} data-testid={`message-${msg.msg_id}`}>
+                      <div className={`max-w-[80%] rounded-xl px-4 py-3 ${msgClass}`}>
+                        <div className="flex items-center gap-2 mb-1">
+                          {isGM && <Sparkles className="w-4 h-4 text-purple-400" />}
+                          <span className={`text-xs font-medium ${isGM ? "text-purple-400" : "text-white/50"}`}>
+                            {msg.character_name || msg.user_name}
+                          </span>
+                        </div>
+                        <p className="text-white/90 whitespace-pre-wrap">{msg.content}</p>
                       </div>
-                      <p className="text-white/90 whitespace-pre-wrap">{msg.content}</p>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
               <div ref={messagesEndRef} />
             </div>
@@ -221,7 +224,7 @@ const GameSession = () => {
                 onChange={(e) => setMessageInput(e.target.value)}
                 placeholder={session.status === "active" ? "Describe your action..." : "Chat with other players..."}
                 className="bg-black/30 border-white/10 text-white placeholder:text-white/30"
-                onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && sendMessage()}
+                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) sendMessage(); }}
                 disabled={sending}
                 data-testid="message-input"
               />
@@ -270,7 +273,7 @@ const GameSession = () => {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-[#1a1a1a] border-white/10">
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                    {diceCountOptions.map((n) => (
                       <SelectItem key={n} value={String(n)}>{n}</SelectItem>
                     ))}
                   </SelectContent>
@@ -280,7 +283,7 @@ const GameSession = () => {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-[#1a1a1a] border-white/10">
-                    {DICE_TYPES.map((d) => (
+                    {diceTypes.map((d) => (
                       <SelectItem key={d} value={d}>{d}</SelectItem>
                     ))}
                   </SelectContent>
@@ -318,6 +321,6 @@ const GameSession = () => {
       </div>
     </div>
   );
-};
+}
 
 export default GameSession;
