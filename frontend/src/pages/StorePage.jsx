@@ -44,13 +44,6 @@ const StorePage = () => {
 
   const isOwned = (itemId) => user?.purchased_items?.includes(itemId);
 
-  const getIcon = (item) => {
-    if (item.category === "campaign") return Map;
-    if (item.category === "content") return Lock;
-    if (item.item_id.includes("dice")) return Dice6;
-    return Palette;
-  };
-
   const getGradient = (category) => {
     if (category === "campaign") return "from-blue-700 to-blue-600";
     if (category === "content") return "from-red-700 to-red-600";
