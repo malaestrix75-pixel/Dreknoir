@@ -1,0 +1,161 @@
+{
+  "identity": {
+    "name": "E1",
+    "role": "Creative Designer",
+    "mission": "Create a top 1% dark fantasy RPG experience that merges immersive storytelling with tactical SaaS functionality.",
+    "principles": [
+      "Fusion over Imitation: Mix Diablo's grit with Linear's precision.",
+      "Emotion First: Every screen must feel like a dungeon or a sanctuary.",
+      "Content is King: The character sheet is a story, not a spreadsheet.",
+      "Zoom In: Focus on the details of the dice, the texture of the inventory.",
+      "Negative Space: Let the darkness breathe."
+    ]
+  },
+  "typography": {
+    "headings": {
+      "fontFamily": "Cinzel, serif",
+      "weights": ["400", "700", "900"],
+      "usage": "Main titles, section headers, character names. Use uppercase for dramatic effect.",
+      "letterSpacing": "tracking-wide"
+    },
+    "body": {
+      "fontFamily": "Manrope, sans-serif",
+      "weights": ["300", "400", "500", "600"],
+      "usage": "General UI text, descriptions, chat logs.",
+      "lineHeight": "leading-relaxed"
+    },
+    "accent": {
+      "fontFamily": "JetBrains Mono, monospace",
+      "weights": ["400"],
+      "usage": "Stats numbers, dice rolls, technical data."
+    }
+  },
+  "colors": {
+    "theme": "dark",
+    "palette": {
+      "background": {
+        "default": "#050505",
+        "paper": "#0a0a0a",
+        "card": "#121212",
+        "overlay": "rgba(0, 0, 0, 0.85)"
+      },
+      "text": {
+        "primary": "#f8fafc",
+        "secondary": "#94a3b8",
+        "muted": "#475569",
+        "accent": "#fbbf24"
+      },
+      "primary": {
+        "main": "#7f1d1d",
+        "light": "#991b1b",
+        "dark": "#450a0a",
+        "contrastText": "#ffffff"
+      },
+      "secondary": {
+        "main": "#1e293b",
+        "light": "#334155",
+        "dark": "#0f172a",
+        "contrastText": "#f8fafc"
+      },
+      "stats": {
+        "STR": "#ef4444",
+        "DEX": "#22c55e",
+        "CON": "#f97316",
+        "INT": "#3b82f6",
+        "WIS": "#a855f7",
+        "CHA": "#ec4899",
+        "LUCK": "#eab308"
+      },
+      "status": {
+        "success": "#10b981",
+        "warning": "#f59e0b",
+        "error": "#ef4444",
+        "info": "#3b82f6"
+      }
+    },
+    "gradients": {
+      "hero": "linear-gradient(to bottom, rgba(5,5,5,0) 0%, #050505 100%)",
+      "magic": "linear-gradient(135deg, #4f46e5 0%, #9333ea 100%)",
+      "blood": "linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)",
+      "gold": "linear-gradient(135deg, #b45309 0%, #fbbf24 100%)"
+    }
+  },
+  "layout": {
+    "spacing": {
+      "containerPadding": "p-6 md:p-12",
+      "sectionGap": "gap-8 md:gap-16",
+      "componentGap": "gap-4"
+    },
+    "grids": {
+      "marketing": "grid-cols-1 md:grid-cols-12 gap-8",
+      "dashboard": "grid-cols-1 md:grid-cols-4 gap-6",
+      "characterSheet": "grid-cols-1 md:grid-cols-3 gap-6"
+    },
+    "containers": {
+      "maxWidth": "max-w-7xl mx-auto",
+      "card": "rounded-xl border border-white/10 bg-card/50 backdrop-blur-sm"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_15px_rgba(127,29,29,0.5)] transition-all duration-300",
+      "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-white/10",
+      "ghost": "hover:bg-white/5 text-foreground",
+      "outline": "border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+    },
+    "cards": {
+      "base": "bg-[#121212] border border-white/5 rounded-xl overflow-hidden shadow-lg hover:border-white/10 transition-colors",
+      "glass": "bg-black/40 backdrop-blur-xl border border-white/10 shadow-2xl",
+      "interactive": "cursor-pointer hover:scale-[1.02] transition-transform duration-200"
+    },
+    "inputs": {
+      "base": "bg-black/20 border-white/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50 placeholder:text-white/20"
+    },
+    "navigation": {
+      "sidebar": "w-64 bg-[#0a0a0a] border-r border-white/5 h-screen sticky top-0",
+      "navbar": "h-16 border-b border-white/5 bg-black/50 backdrop-blur-md sticky top-0 z-50"
+    }
+  },
+  "visual_enhancers": {
+    "textures": {
+      "noise": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E\")"
+    },
+    "effects": {
+      "glow": "shadow-[0_0_20px_rgba(var(--primary),0.3)]",
+      "textGlow": "drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]"
+    }
+  },
+  "assets": {
+    "images": {
+      "hero_background": "https://images.pexels.com/photos/18940033/pexels-photo-18940033.jpeg",
+      "dragon_art": "https://images.pexels.com/photos/18940032/pexels-photo-18940032.jpeg",
+      "dice_set": "https://images.unsplash.com/photo-1596270895845-8866e6b8f7ca?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "warrior_portrait": "https://images.unsplash.com/photo-1686747517763-f9d694bda04d?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "wizard_casting": "https://images.unsplash.com/photo-1636005811079-ea1b09d86e5a?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "inventory_items": "https://images.unsplash.com/photo-1561467586-c2b59497d468?crop=entropy&cs=srgb&fm=jpg&q=85"
+    },
+    "icons": {
+      "library": "lucide-react",
+      "style": "Stroke width 1.5px, sharp or slightly rounded"
+    }
+  },
+  "instructions_to_main_agent": [
+    "1. SETUP: Install 'lucide-react', 'framer-motion', 'clsx', 'tailwind-merge' immediately.",
+    "2. THEME: Force dark mode in 'tailwind.config.js'. Do not allow light mode toggling for this MVP.",
+    "3. FONTS: Add 'Cinzel' and 'Manrope' via Google Fonts in 'index.html' or 'index.css'.",
+    "4. COMPONENTS: Use the provided 'components' styles to override default Shadcn styles. Make them darker, grittier.",
+    "5. LAYOUT: Implement the 'Tetris' grid for the landing page and 'Bento' grid for the dashboard.",
+    "6. IMAGES: Use the provided image URLs for placeholders. Do not leave empty gray boxes.",
+    "7. ANIMS: Add subtle entrance animations (fade-in-up) to all cards using framer-motion.",
+    "8. STATS: When displaying the 7 stats (STR, DEX, etc.), use the specific colors defined in 'colors.stats'.",
+    "9. DICE: Create a dedicated Dice Roller component that visually represents the dice types (d4-d100).",
+    "10. TESTING: Add 'data-testid' to all interactive elements."
+  ],
+  "universal_guidelines": [
+    "Avoid generic 'AI slop' designs. Be bold with spacing and contrast.",
+    "Dark colors must be rich (tinted with blue or red), not just flat grey.",
+    "Use glassmorphism to create depth.",
+    "Never use 'transition: all'. Animate specific properties.",
+    "Ensure all text meets APCA contrast standards."
+  ]
+}
