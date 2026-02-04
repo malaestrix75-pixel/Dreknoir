@@ -92,7 +92,7 @@ const StorePage = () => {
             Cosmetics
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <ItemGrid items={cosmetics} purchasing={purchasing} isOwned={isOwned} getIcon={getIcon} getGradient={getGradient} onPurchase={handlePurchase} />
+            <ItemGrid items={cosmetics} purchasing={purchasing} isOwned={isOwned} getGradient={getGradient} onPurchase={handlePurchase} />
           </div>
         </section>
 
@@ -102,7 +102,7 @@ const StorePage = () => {
             Exclusive Content
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <ItemGrid items={content} purchasing={purchasing} isOwned={isOwned} getIcon={getIcon} getGradient={getGradient} onPurchase={handlePurchase} />
+            <ItemGrid items={content} purchasing={purchasing} isOwned={isOwned} getGradient={getGradient} onPurchase={handlePurchase} />
           </div>
         </section>
 
@@ -112,7 +112,7 @@ const StorePage = () => {
             Campaign Modules
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <ItemGrid items={campaigns} purchasing={purchasing} isOwned={isOwned} getIcon={getIcon} getGradient={getGradient} onPurchase={handlePurchase} />
+            <ItemGrid items={campaigns} purchasing={purchasing} isOwned={isOwned} getGradient={getGradient} onPurchase={handlePurchase} />
           </div>
         </section>
       </main>
@@ -122,7 +122,7 @@ const StorePage = () => {
 
 export default StorePage;
 
-function ItemGrid({ items, purchasing, isOwned, getIcon, getGradient, onPurchase }) {
+function ItemGrid({ items, purchasing, isOwned, getGradient, onPurchase }) {
   const elements = [];
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
