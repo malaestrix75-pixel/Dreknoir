@@ -135,7 +135,7 @@ function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="font-cinzel text-3xl sm:text-4xl font-bold text-white mb-4">Choose Your Path</h2>
-            <p className="text-white/60 max-w-xl mx-auto">Start free, upgrade when you're ready.</p>
+            <p className="text-white/60 max-w-xl mx-auto">Start free, upgrade when you&apos;re ready.</p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
