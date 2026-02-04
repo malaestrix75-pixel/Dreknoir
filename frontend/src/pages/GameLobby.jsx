@@ -163,9 +163,7 @@ const GameLobby = () => {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent className="bg-[#1a1a1a] border-white/10">
-                            {[2, 3, 4, 5, 6, 7, 8].map((n) => (
-                              <SelectItem key={n} value={String(n)}>{n}</SelectItem>
-                            ))}
+                            <MaxPlayersOptions />
                           </SelectContent>
                         </Select>
                       </div>
@@ -233,11 +231,7 @@ const GameLobby = () => {
                     <SelectValue placeholder="Choose a character" />
                   </SelectTrigger>
                   <SelectContent className="bg-[#1a1a1a] border-white/10">
-                    {availableCharacters.map((char) => (
-                      <SelectItem key={char.character_id} value={char.character_id}>
-                        {char.name} (Lvl {char.level} {char.character_class})
-                      </SelectItem>
-                    ))}
+                    <CharacterOptions characters={availableCharacters} />
                   </SelectContent>
                 </Select>
                 {availableCharacters.length === 0 && (
@@ -286,50 +280,7 @@ const GameLobby = () => {
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {sessions.map((session) => (
-              <Card key={session.session_id} className="bg-[#121212] border-white/5 card-hover" data-testid={`session-${session.session_id}`}>
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <h3 className="font-cinzel text-xl font-bold text-white flex items-center gap-2">
-                        {session.is_private ? <Lock className="w-4 h-4 text-amber-400" /> : <Globe className="w-4 h-4 text-green-400" />}
-                        {session.name}
-                      </h3>
-                      <p className="text-white/50 text-sm">Hosted by {session.host_name}</p>
-                    </div>
-                    <span className={`px-2 py-1 rounded-full text-xs ${
-                      session.status === "active" ? "bg-green-500/20 text-green-400" : "bg-blue-500/20 text-blue-400"
-                    }`}>
-                      {session.status === "active" ? "In Progress" : "Lobby"}
-                    </span>
-                  </div>
-                  
-                  {session.description && (
-                    <p className="text-white/60 text-sm mb-4 line-clamp-2">{session.description}</p>
-                  )}
-                  
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-white/50 text-sm">
-                      <Users className="w-4 h-4" />
-                      {session.players.length} / {session.max_players} players
-                    </div>
-                    <Button
-                      size="sm"
-                      className="btn-primary"
-                      onClick={() => {
-                        setSelectedSession(session);
-                        setJoinDialogOpen(true);
-                      }}
-                      disabled={!canJoin || session.players.length >= session.max_players}
-                      data-testid={`join-session-${session.session_id}`}
-                    >
-                      Join
-                      <ChevronRight className="w-4 h-4 ml-1" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+            <SessionGrid sessions={sessions} canJoin={canJoin} onJoin={(session) => { setSelectedSession(session); setJoinDialogOpen(true); }} />
           </div>
         )}
       </main>
@@ -338,3 +289,70 @@ const GameLobby = () => {
 };
 
 export default GameLobby;
+
+function MaxPlayersOptions() {
+  const nums = [2, 3, 4, 5, 6, 7, 8];
+  const elements = [];
+  for (let i = 0; i < nums.length; i++) {
+    elements.push(<SelectItem key={nums[i]} value={String(nums[i])}>{nums[i]}</SelectItem>);
+  }
+  return <>{elements}</>;
+}
+
+function CharacterOptions({ characters }) {
+  const elements = [];
+  for (let i = 0; i < characters.length; i++) {
+    const char = characters[i];
+    elements.push(
+      <SelectItem key={char.character_id} value={char.character_id}>
+        {char.name} (Lvl {char.level} {char.character_class})
+      </SelectItem>
+    );
+  }
+  return <>{elements}</>;
+}
+
+function SessionGrid({ sessions, canJoin, onJoin }) {
+  const elements = [];
+  for (let i = 0; i < sessions.length; i++) {
+    const session = sessions[i];
+    elements.push(
+      <Card key={session.session_id} className="bg-[#121212] border-white/5 card-hover" data-testid={"session-" + session.session_id}>
+        <CardContent className="p-6">
+          <div className="flex items-start justify-between mb-4">
+            <div>
+              <h3 className="font-cinzel text-xl font-bold text-white flex items-center gap-2">
+                {session.is_private ? <Lock className="w-4 h-4 text-amber-400" /> : <Globe className="w-4 h-4 text-green-400" />}
+                {session.name}
+              </h3>
+              <p className="text-white/50 text-sm">Hosted by {session.host_name}</p>
+            </div>
+            <span className={session.status === "active" ? "px-2 py-1 rounded-full text-xs bg-green-500/20 text-green-400" : "px-2 py-1 rounded-full text-xs bg-blue-500/20 text-blue-400"}>
+              {session.status === "active" ? "In Progress" : "Lobby"}
+            </span>
+          </div>
+          {session.description && (
+            <p className="text-white/60 text-sm mb-4 line-clamp-2">{session.description}</p>
+          )}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-white/50 text-sm">
+              <Users className="w-4 h-4" />
+              {session.players.length} / {session.max_players} players
+            </div>
+            <Button
+              size="sm"
+              className="btn-primary"
+              onClick={() => onJoin(session)}
+              disabled={!canJoin || session.players.length >= session.max_players}
+              data-testid={"join-session-" + session.session_id}
+            >
+              Join
+              <ChevronRight className="w-4 h-4 ml-1" />
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+  return <>{elements}</>;
+}
