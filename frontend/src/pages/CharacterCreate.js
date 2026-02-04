@@ -100,54 +100,6 @@ function CharacterCreate() {
   const selectedRace = races[charRace];
   const selectedClass = classes[charClass];
 
-  // Build race items without map
-  const raceItems = [];
-  const raceKeys = Object.keys(races);
-  for (let i = 0; i < raceKeys.length; i++) {
-    const key = raceKeys[i];
-    const race = races[key];
-    raceItems.push(
-      <Card 
-        key={key} 
-        className={"bg-[#121212] border-white/5 cursor-pointer " + (charRace === key ? "ring-2 ring-red-500" : "hover:border-white/20")} 
-        onClick={() => setCharRace(key)}
-      >
-        <CardContent className="p-4">
-          <div className="flex items-start justify-between mb-2">
-            <h3 className="font-cinzel text-lg font-bold text-white">{race.name}</h3>
-            <span className="text-xs bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded">XP {race.xp_ratio}:1</span>
-          </div>
-          <p className="text-white/50 text-sm mb-3">{race.description}</p>
-          <p className="text-xs text-white/40">{race.abilities.join(", ")}</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  // Build class items without map
-  const classItems = [];
-  const classKeys = Object.keys(classes);
-  for (let i = 0; i < classKeys.length; i++) {
-    const key = classKeys[i];
-    const cls = classes[key];
-    classItems.push(
-      <Card 
-        key={key} 
-        className={"bg-[#121212] border-white/5 cursor-pointer " + (charClass === key ? "ring-2 ring-red-500" : "hover:border-white/20")} 
-        onClick={() => setCharClass(key)}
-      >
-        <CardContent className="p-4">
-          <div className="flex items-start justify-between mb-2">
-            <h3 className="font-cinzel text-lg font-bold text-white">{cls.name}</h3>
-            <span className="text-xs bg-blue-500/20 text-blue-400 px-2 py-1 rounded">{cls.hit_die}</span>
-          </div>
-          <p className="text-white/50 text-sm mb-3">{cls.description}</p>
-          <p className="text-xs text-white/40">Primary: {cls.primary_stats.join(", ")}</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-[#050505]" data-testid="character-create">
       <header className="bg-black/80 backdrop-blur-md border-b border-white/5 sticky top-0 z-50">
@@ -156,10 +108,10 @@ function CharacterCreate() {
             <ArrowLeft className="w-4 h-4" />Back
           </Link>
           <div className="flex items-center gap-2">
-            <div className={"w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium " + (step === 1 ? "bg-red-500 text-white" : step > 1 ? "bg-green-500/20 text-green-400" : "bg-white/10 text-white/40")}>{step > 1 ? <Check className="w-4 h-4" /> : "1"}</div>
-            <div className={"w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium " + (step === 2 ? "bg-red-500 text-white" : step > 2 ? "bg-green-500/20 text-green-400" : "bg-white/10 text-white/40")}>{step > 2 ? <Check className="w-4 h-4" /> : "2"}</div>
-            <div className={"w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium " + (step === 3 ? "bg-red-500 text-white" : step > 3 ? "bg-green-500/20 text-green-400" : "bg-white/10 text-white/40")}>{step > 3 ? <Check className="w-4 h-4" /> : "3"}</div>
-            <div className={"w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium " + (step === 4 ? "bg-red-500 text-white" : "bg-white/10 text-white/40")}>4</div>
+            <StepBubble num={1} current={step} />
+            <StepBubble num={2} current={step} />
+            <StepBubble num={3} current={step} />
+            <StepBubble num={4} current={step} />
           </div>
           <div className="w-16" />
         </div>
@@ -182,7 +134,7 @@ function CharacterCreate() {
               <Input value={charName} onChange={(e) => setCharName(e.target.value)} placeholder="Enter name" className="bg-black/30 border-white/10 text-white text-lg py-6" />
             </div>
             <div className="max-h-[400px] overflow-y-auto pr-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-              {raceItems}
+              <RaceSelector races={races} selected={charRace} onSelect={setCharRace} />
             </div>
           </div>
         )}
@@ -192,7 +144,7 @@ function CharacterCreate() {
             <h1 className="font-cinzel text-3xl font-bold text-white mb-2">Choose Your Class</h1>
             <p className="text-white/60 mb-8">Your combat style and abilities</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {classItems}
+              <ClassSelector classes={classes} selected={charClass} onSelect={setCharClass} />
             </div>
           </div>
         )}
@@ -229,18 +181,7 @@ function CharacterCreate() {
                   <div><span className="text-white/50 text-sm">Name</span><p className="text-white font-bold">{charName || "Unnamed"}</p></div>
                   <div><span className="text-white/50 text-sm">Race</span><p className="text-white">{selectedRace?.name || "None"}</p></div>
                   <div><span className="text-white/50 text-sm">Class</span><p className="text-white">{selectedClass?.name || "None"}</p></div>
-                  <div>
-                    <span className="text-white/50 text-sm">Stats</span>
-                    <div className="grid grid-cols-7 gap-2 mt-2 text-center text-xs">
-                      <div><span style={{color:"#ef4444"}}>STR</span><p className="text-white">{statSTR}</p></div>
-                      <div><span style={{color:"#22c55e"}}>DEX</span><p className="text-white">{statDEX}</p></div>
-                      <div><span style={{color:"#f97316"}}>CON</span><p className="text-white">{statCON}</p></div>
-                      <div><span style={{color:"#3b82f6"}}>INT</span><p className="text-white">{statINT}</p></div>
-                      <div><span style={{color:"#a855f7"}}>WIS</span><p className="text-white">{statWIS}</p></div>
-                      <div><span style={{color:"#ec4899"}}>CHA</span><p className="text-white">{statCHA}</p></div>
-                      <div><span style={{color:"#eab308"}}>LUCK</span><p className="text-white">{statLUCK}</p></div>
-                    </div>
-                  </div>
+                  <StatSummary STR={statSTR} DEX={statDEX} CON={statCON} INT={statINT} WIS={statWIS} CHA={statCHA} LUCK={statLUCK} />
                 </CardContent>
               </Card>
             </div>
@@ -266,6 +207,56 @@ function CharacterCreate() {
   );
 }
 
+function StepBubble(props) {
+  let c = "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ";
+  if (props.current === props.num) c += "bg-red-500 text-white";
+  else if (props.current > props.num) c += "bg-green-500/20 text-green-400";
+  else c += "bg-white/10 text-white/40";
+  return <div className={c}>{props.current > props.num ? <Check className="w-4 h-4" /> : props.num}</div>;
+}
+
+function RaceSelector(props) {
+  const keys = Object.keys(props.races);
+  return keys.map((key) => <RaceCard key={key} raceKey={key} race={props.races[key]} selected={props.selected} onSelect={props.onSelect} />);
+}
+
+function RaceCard(props) {
+  const isSelected = props.selected === props.raceKey;
+  return (
+    <Card className={"bg-[#121212] border-white/5 cursor-pointer " + (isSelected ? "ring-2 ring-red-500" : "hover:border-white/20")} onClick={() => props.onSelect(props.raceKey)}>
+      <CardContent className="p-4">
+        <div className="flex items-start justify-between mb-2">
+          <h3 className="font-cinzel text-lg font-bold text-white">{props.race.name}</h3>
+          <span className="text-xs bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded">XP {props.race.xp_ratio}:1</span>
+        </div>
+        <p className="text-white/50 text-sm mb-3">{props.race.description}</p>
+        <p className="text-xs text-white/40">{props.race.abilities.join(", ")}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function ClassSelector(props) {
+  const keys = Object.keys(props.classes);
+  return keys.map((key) => <ClassCard key={key} classKey={key} cls={props.classes[key]} selected={props.selected} onSelect={props.onSelect} />);
+}
+
+function ClassCard(props) {
+  const isSelected = props.selected === props.classKey;
+  return (
+    <Card className={"bg-[#121212] border-white/5 cursor-pointer " + (isSelected ? "ring-2 ring-red-500" : "hover:border-white/20")} onClick={() => props.onSelect(props.classKey)}>
+      <CardContent className="p-4">
+        <div className="flex items-start justify-between mb-2">
+          <h3 className="font-cinzel text-lg font-bold text-white">{props.cls.name}</h3>
+          <span className="text-xs bg-blue-500/20 text-blue-400 px-2 py-1 rounded">{props.cls.hit_die}</span>
+        </div>
+        <p className="text-white/50 text-sm mb-3">{props.cls.description}</p>
+        <p className="text-xs text-white/40">Primary: {props.cls.primary_stats.join(", ")}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
 function StatRow(props) {
   return (
     <div className="flex items-center gap-4">
@@ -280,6 +271,23 @@ function StatRow(props) {
         <div className="h-3 bg-white/10 rounded-full overflow-hidden">
           <div className="h-full" style={{ width: ((props.val - 3) / 17 * 100) + "%", backgroundColor: props.col }} />
         </div>
+      </div>
+    </div>
+  );
+}
+
+function StatSummary(props) {
+  return (
+    <div>
+      <span className="text-white/50 text-sm">Stats</span>
+      <div className="grid grid-cols-7 gap-2 mt-2 text-center text-xs">
+        <div><span style={{color:"#ef4444"}}>STR</span><p className="text-white">{props.STR}</p></div>
+        <div><span style={{color:"#22c55e"}}>DEX</span><p className="text-white">{props.DEX}</p></div>
+        <div><span style={{color:"#f97316"}}>CON</span><p className="text-white">{props.CON}</p></div>
+        <div><span style={{color:"#3b82f6"}}>INT</span><p className="text-white">{props.INT}</p></div>
+        <div><span style={{color:"#a855f7"}}>WIS</span><p className="text-white">{props.WIS}</p></div>
+        <div><span style={{color:"#ec4899"}}>CHA</span><p className="text-white">{props.CHA}</p></div>
+        <div><span style={{color:"#eab308"}}>LUCK</span><p className="text-white">{props.LUCK}</p></div>
       </div>
     </div>
   );
