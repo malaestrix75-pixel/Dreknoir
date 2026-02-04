@@ -566,7 +566,8 @@ async def create_game_session(session: GameSessionCreate, request: Request):
     }
     
     await db.game_sessions.insert_one(session_doc)
-    del session_doc["_id"] if "_id" in session_doc else None
+    if "_id" in session_doc:
+        del session_doc["_id"]
     return session_doc
 
 @api_router.get("/sessions")
