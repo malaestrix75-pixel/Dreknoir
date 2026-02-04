@@ -100,7 +100,6 @@ const SubscriptionPage = () => {
             tiers={tiers} 
             user={user} 
             checkingOut={checkingOut} 
-            getIcon={getIcon} 
             getGradient={getGradient} 
             features={features} 
             onSubscribe={handleSubscribe} 
