@@ -7,30 +7,18 @@ import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Textarea } from "../components/ui/textarea";
-import { ScrollArea } from "../components/ui/scroll-area";
 import { 
-  ArrowLeft, ArrowRight, Check, Flame, Sword, Shield, 
-  Sparkles, Star, Info, AlertCircle
+  ArrowLeft, ArrowRight, Check, Sparkles, Info, AlertCircle
 } from "lucide-react";
 
 const STAT_COLORS = {
-  STR: "bg-stat-str",
-  DEX: "bg-stat-dex",
-  CON: "bg-stat-con",
-  INT: "bg-stat-int",
-  WIS: "bg-stat-wis",
-  CHA: "bg-stat-cha",
-  LUCK: "bg-stat-luck",
-};
-
-const STAT_TEXT_COLORS = {
-  STR: "stat-str",
-  DEX: "stat-dex",
-  CON: "stat-con",
-  INT: "stat-int",
-  WIS: "stat-wis",
-  CHA: "stat-cha",
-  LUCK: "stat-luck",
+  STR: "#ef4444",
+  DEX: "#22c55e",
+  CON: "#f97316",
+  INT: "#3b82f6",
+  WIS: "#a855f7",
+  CHA: "#ec4899",
+  LUCK: "#eab308",
 };
 
 const CharacterCreate = () => {
@@ -184,7 +172,7 @@ const CharacterCreate = () => {
               />
             </div>
 
-            <ScrollArea className="h-[400px] pr-4">
+            <div className="max-h-[400px] overflow-y-auto pr-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {Object.entries(races).map(([key, race]) => (
                   <Card
@@ -214,7 +202,7 @@ const CharacterCreate = () => {
                   </Card>
                 ))}
               </div>
-            </ScrollArea>
+            </div>
           </div>
         )}
 
@@ -245,7 +233,7 @@ const CharacterCreate = () => {
                     <div className="flex items-center gap-2 text-xs text-white/40">
                       <span>Primary:</span>
                       {cls.primary_stats.map((stat) => (
-                        <span key={stat} className={STAT_TEXT_COLORS[stat]}>{stat}</span>
+                        <span key={stat} style={{ color: STAT_COLORS[stat] }}>{stat}</span>
                       ))}
                     </div>
                   </CardContent>
@@ -278,7 +266,7 @@ const CharacterCreate = () => {
                 return (
                   <div key={stat} className="flex items-center gap-4" data-testid={`stat-${stat}`}>
                     <div className="w-32">
-                      <span className={`font-bold ${STAT_TEXT_COLORS[stat]}`}>{stat}</span>
+                      <span className="font-bold" style={{ color: STAT_COLORS[stat] }}>{stat}</span>
                       <span className="text-white/40 text-sm ml-2">{statNames[stat]}</span>
                     </div>
                     <Button
@@ -307,8 +295,11 @@ const CharacterCreate = () => {
                     <div className="flex-1">
                       <div className="h-3 bg-white/10 rounded-full overflow-hidden">
                         <div
-                          className={`h-full ${STAT_COLORS[stat]} transition-all`}
-                          style={{ width: `${((character.stats[stat] - 3) / 17) * 100}%` }}
+                          className="h-full transition-all"
+                          style={{ 
+                            width: `${((character.stats[stat] - 3) / 17) * 100}%`,
+                            backgroundColor: STAT_COLORS[stat]
+                          }}
                         />
                       </div>
                     </div>
@@ -325,7 +316,7 @@ const CharacterCreate = () => {
                 </h3>
                 <div className="flex gap-4 text-sm">
                   {Object.entries(selectedRace.stats).map(([stat, bonus]) => (
-                    <span key={stat} className={STAT_TEXT_COLORS[stat]}>
+                    <span key={stat} style={{ color: STAT_COLORS[stat] || '#fff' }}>
                       {stat === "any" ? `+${bonus} Any` : `+${bonus} ${stat}`}
                     </span>
                   ))}
@@ -375,7 +366,7 @@ const CharacterCreate = () => {
                     <div className="grid grid-cols-7 gap-2 mt-2">
                       {Object.entries(character.stats).map(([stat, value]) => (
                         <div key={stat} className="text-center">
-                          <p className={`text-xs ${STAT_TEXT_COLORS[stat]}`}>{stat}</p>
+                          <p className="text-xs" style={{ color: STAT_COLORS[stat] }}>{stat}</p>
                           <p className="text-white font-mono">{value}</p>
                         </div>
                       ))}
