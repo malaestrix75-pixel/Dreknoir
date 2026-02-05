@@ -1272,7 +1272,6 @@ async def stripe_webhook(request: Request):
                         {"character_id": character_id},
                         {"$inc": {"gold": gold_amount}}
                     )
-                    )
         
         return {"received": True}
     except Exception as e:
