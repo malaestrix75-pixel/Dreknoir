@@ -158,7 +158,11 @@ const Dashboard = () => {
               </Card>
             </Link>
 
-            <Card className="bg-gradient-to-br from-purple-900/20 to-purple-900/5 border-purple-500/20 card-hover cursor-pointer" data-testid="roll-dice-card">
+            <Card 
+              className="bg-gradient-to-br from-purple-900/20 to-purple-900/5 border-purple-500/20 card-hover cursor-pointer" 
+              data-testid="roll-dice-card"
+              onClick={() => { setRollResult(null); setDiceModalOpen(true); }}
+            >
               <CardContent className="p-6 flex items-center gap-4">
                 <div className="w-12 h-12 rounded-lg bg-purple-500/20 flex items-center justify-center">
                   <Dice6 className="w-6 h-6 text-purple-400" />
