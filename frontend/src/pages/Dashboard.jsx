@@ -4,10 +4,11 @@ import { useAuth, API } from "../App";
 import axios from "axios";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { 
   Flame, Plus, Sword, Users, Crown, LogOut, 
   Scroll, Shield, Sparkles, ChevronRight, Settings,
-  ShoppingBag, Dice6
+  ShoppingBag, Dice6, Coins
 } from "lucide-react";
 
 const Dashboard = () => {
@@ -15,6 +16,12 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const [characters, setCharacters] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [diceModalOpen, setDiceModalOpen] = useState(false);
+  const [diceType, setDiceType] = useState("d20");
+  const [diceCount, setDiceCount] = useState(1);
+  const [diceModifier, setDiceModifier] = useState(0);
+  const [rollResult, setRollResult] = useState(null);
+  const [rolling, setRolling] = useState(false);
 
   useEffect(() => {
     fetchCharacters();
