@@ -375,6 +375,9 @@ function CharacterGrid({ characters }) {
               <div className="flex items-center gap-4">
                 <span className="text-red-400">HP: {char.current_hp}/{char.max_hp}</span>
                 <span className="text-blue-400">MP: {char.mana_points}</span>
+                <span className="text-yellow-400 flex items-center gap-1">
+                  <Coins className="w-3 h-3" />{char.gold || 0}g
+                </span>
               </div>
               <ChevronRight className="w-4 h-4 text-white/30" />
             </div>
