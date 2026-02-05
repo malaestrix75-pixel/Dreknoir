@@ -227,9 +227,125 @@ const Dashboard = () => {
           </div>
         </div>
       </main>
+
+      {/* Dice Rolling Modal */}
+      <Dialog open={diceModalOpen} onOpenChange={setDiceModalOpen}>
+        <DialogContent className="bg-[#121212] border-white/10 text-white max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-cinzel text-2xl text-center">Roll the Dice</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6 py-4">
+            {/* Dice Type Selection */}
+            <div>
+              <label className="text-white/70 text-sm mb-2 block">Dice Type</label>
+              <DiceTypeSelector selectedType={diceType} onSelect={setDiceType} />
+            </div>
+            
+            {/* Count and Modifier */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-white/70 text-sm mb-2 block">Number of Dice</label>
+                <div className="flex items-center gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="bg-white/5 border-white/10"
+                    onClick={() => setDiceCount(Math.max(1, diceCount - 1))}
+                  >-</Button>
+                  <span className="text-xl font-bold w-8 text-center">{diceCount}</span>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="bg-white/5 border-white/10"
+                    onClick={() => setDiceCount(Math.min(10, diceCount + 1))}
+                  >+</Button>
+                </div>
+              </div>
+              <div>
+                <label className="text-white/70 text-sm mb-2 block">Modifier</label>
+                <div className="flex items-center gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="bg-white/5 border-white/10"
+                    onClick={() => setDiceModifier(diceModifier - 1)}
+                  >-</Button>
+                  <span className="text-xl font-bold w-8 text-center">{diceModifier >= 0 ? "+" : ""}{diceModifier}</span>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="bg-white/5 border-white/10"
+                    onClick={() => setDiceModifier(diceModifier + 1)}
+                  >+</Button>
+                </div>
+              </div>
+            </div>
+
+            {/* Roll Button */}
+            <Button 
+              className="w-full btn-primary text-lg py-6" 
+              onClick={handleRollDice}
+              disabled={rolling}
+              data-testid="roll-dice-btn"
+            >
+              {rolling ? (
+                <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <span className="flex items-center justify-center gap-2">
+                  <Dice6 className="w-5 h-5" />
+                  Roll {diceCount}{diceType}{diceModifier !== 0 ? (diceModifier > 0 ? "+" + diceModifier : diceModifier) : ""}
+                </span>
+              )}
+            </Button>
+
+            {/* Result Display */}
+            {rollResult && (
+              <div className="bg-black/50 rounded-lg p-6 text-center" data-testid="dice-result">
+                <div className="text-white/50 text-sm mb-2">
+                  {rollResult.count}{rollResult.dice_type} {rollResult.modifier !== 0 ? (rollResult.modifier > 0 ? "+ " + rollResult.modifier : "- " + Math.abs(rollResult.modifier)) : ""}
+                </div>
+                <div className="text-white/70 text-lg mb-2">
+                  [{rollResult.results.join(", ")}]{rollResult.modifier !== 0 ? " " + (rollResult.modifier > 0 ? "+" : "-") + " " + Math.abs(rollResult.modifier) : ""}
+                </div>
+                <div className="text-5xl font-bold text-white font-cinzel">
+                  {rollResult.total}
+                </div>
+                {rollResult.dice_type === "d20" && rollResult.results.includes(20) && (
+                  <div className="text-yellow-400 mt-2 font-bold animate-pulse">CRITICAL HIT!</div>
+                )}
+                {rollResult.dice_type === "d20" && rollResult.results.includes(1) && (
+                  <div className="text-red-400 mt-2 font-bold">Critical Fail...</div>
+                )}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
+
+function DiceTypeSelector({ selectedType, onSelect }) {
+  const diceTypes = ["d4", "d6", "d8", "d10", "d12", "d20", "d100"];
+  const elements = [];
+  for (let i = 0; i < diceTypes.length; i++) {
+    const type = diceTypes[i];
+    elements.push(
+      <button
+        key={type}
+        onClick={() => onSelect(type)}
+        className={selectedType === type 
+          ? "px-3 py-2 rounded-lg bg-red-600 text-white font-bold transition-all"
+          : "px-3 py-2 rounded-lg bg-white/5 text-white/70 hover:bg-white/10 transition-all"
+        }
+        data-testid={"dice-" + type}
+      >
+        {type}
+      </button>
+    );
+  }
+  return <div className="flex flex-wrap gap-2">{elements}</div>;
+}
 
 export default Dashboard;
 
