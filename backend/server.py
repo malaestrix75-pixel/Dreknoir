@@ -938,6 +938,147 @@ async def get_subscription_tiers():
 async def get_store_items():
     return {"items": STORE_ITEMS}
 
+# ============== GOLD SHOP ==============
+@api_router.get("/shop/gold-packages")
+async def get_gold_packages():
+    return {"packages": GOLD_PACKAGES}
+
+@api_router.get("/shop/items")
+async def get_shop_items():
+    return {"items": SHOP_ITEMS}
+
+@api_router.post("/shop/buy/{character_id}")
+async def buy_shop_item(character_id: str, item_id: str = Body(...), request: Request = None):
+    user = await get_current_user(request)
+    
+    # Get character
+    character = await db.characters.find_one(
+        {"character_id": character_id, "user_id": user["user_id"]},
+        {"_id": 0}
+    )
+    if not character:
+        raise HTTPException(status_code=404, detail="Character not found")
+    
+    # Find item in shop
+    item = None
+    category = None
+    for cat, items in SHOP_ITEMS.items():
+        for shop_item in items:
+            if shop_item["item_id"] == item_id:
+                item = shop_item
+                category = cat
+                break
+        if item:
+            break
+    
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found in shop")
+    
+    # Check level requirement
+    if character["level"] < item["level_req"]:
+        raise HTTPException(status_code=403, detail=f"Requires level {item['level_req']}")
+    
+    # Check gold
+    if character["gold"] < item["gold_cost"]:
+        raise HTTPException(status_code=400, detail="Not enough gold")
+    
+    # Purchase item
+    new_gold = character["gold"] - item["gold_cost"]
+    
+    # Add to inventory or skins
+    if category == "skins":
+        await db.characters.update_one(
+            {"character_id": character_id},
+            {
+                "$set": {"gold": new_gold},
+                "$addToSet": {"skins": item_id}
+            }
+        )
+    else:
+        inventory_item = {
+            "item_id": item["item_id"],
+            "name": item["name"],
+            "category": category,
+            "stats": item["stats"],
+            "purchased_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.characters.update_one(
+            {"character_id": character_id},
+            {
+                "$set": {"gold": new_gold},
+                "$push": {"inventory": inventory_item}
+            }
+        )
+    
+    return {
+        "success": True,
+        "item": item,
+        "new_gold": new_gold,
+        "message": f"Purchased {item['name']} for {item['gold_cost']} gold"
+    }
+
+@api_router.post("/checkout/gold")
+async def create_gold_checkout(package_id: str = Body(...), character_id: str = Body(...), origin_url: str = Body(...), request: Request = None):
+    from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionRequest
+    
+    user = await get_current_user(request)
+    
+    # Validate package
+    package = None
+    for p in GOLD_PACKAGES:
+        if p["package_id"] == package_id:
+            package = p
+            break
+    
+    if not package:
+        raise HTTPException(status_code=400, detail="Invalid gold package")
+    
+    # Validate character belongs to user
+    character = await db.characters.find_one(
+        {"character_id": character_id, "user_id": user["user_id"]},
+        {"_id": 0}
+    )
+    if not character:
+        raise HTTPException(status_code=404, detail="Character not found")
+    
+    stripe_checkout = StripeCheckout(api_key=os.environ.get("STRIPE_API_KEY"))
+    
+    session_request = CheckoutSessionRequest(
+        success_url=f"{origin_url}/payment/success?session_id={{CHECKOUT_SESSION_ID}}&type=gold",
+        cancel_url=f"{origin_url}/shop?cancelled=true",
+        metadata={
+            "type": "gold_purchase",
+            "user_id": user["user_id"],
+            "character_id": character_id,
+            "package_id": package_id,
+            "gold_amount": str(package["gold"] + package.get("bonus", 0))
+        },
+        payment_type="one_time",
+        custom_line_items=[{
+            "name": package["name"],
+            "description": package["description"],
+            "amount": int(package["price"] * 100),
+            "quantity": 1
+        }]
+    )
+    
+    result = await stripe_checkout.create_session(session_request)
+    
+    # Store transaction
+    await db.payment_transactions.insert_one({
+        "session_id": result.session_id,
+        "user_id": user["user_id"],
+        "character_id": character_id,
+        "type": "gold_purchase",
+        "package_id": package_id,
+        "gold_amount": package["gold"] + package.get("bonus", 0),
+        "amount": package["price"],
+        "status": "pending",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
+    return {"url": result.url, "session_id": result.session_id}
+
 @api_router.post("/checkout/subscription")
 async def create_subscription_checkout(checkout: CheckoutRequest, request: Request):
     from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionRequest
