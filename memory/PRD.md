@@ -22,6 +22,7 @@ Build a smart AI application that acts as a "Dungeon Master" or "Game Master" fo
 - [x] Character sheet display with all stats, abilities, skills
 - [x] Character lock rule: One character per active adventure
 - [x] No level cap
+- [x] **Gold currency system with class-based starting gold**
 
 ### Game Session System
 - [x] Game lobby for finding/creating sessions
@@ -35,7 +36,16 @@ Build a smart AI application that acts as a "Dungeon Master" or "Game Master" fo
 ### Dice Rolling
 - [x] All standard dice types: d4, d6, d8, d10, d12, d20, d100
 - [x] Multiple dice rolls with modifiers
+- [x] **Dice rolling modal on Dashboard with critical hit/fail detection**
 - [x] Roll results broadcast to game session
+
+### Gold & Economy System (NEW)
+- [x] Starting gold by class (50-150g range)
+- [x] Gold displayed on character cards
+- [x] Gold purchase packages ($0.99 - $14.99)
+- [x] In-game shop with weapons, armor, consumables, skins
+- [x] Level-based item restrictions
+- [x] Purchase with gold (not directly with real money - prevents pay-to-win)
 
 ### Subscription Tiers (Stripe Integration)
 - [x] Free: 1 character, 5 AI interactions/day, solo only
@@ -47,13 +57,13 @@ Build a smart AI application that acts as a "Dungeon Master" or "Game Master" fo
 - [x] Cosmetic items (portraits, dice sets)
 - [x] Exclusive content (new races)
 - [x] Campaign modules
+- [x] **Gold shop items (weapons, armor, potions, skins)**
 
-### AI Keeper (Game Master)
-- [x] GPT-5.2 integration via Emergent LLM Key
-- [x] Dark fantasy narrative style
-- [x] Dynamic response to player actions
-- [x] Dice roll requests for uncertain outcomes
-- [x] Party context awareness
+### PWA Support (NEW)
+- [x] Progressive Web App manifest
+- [x] Service worker for offline caching
+- [x] App icons for all device sizes
+- [x] "Add to Home Screen" support for mobile
 
 ## Technical Architecture
 
@@ -72,7 +82,7 @@ Build a smart AI application that acts as a "Dungeon Master" or "Game Master" fo
 
 ### Database Collections
 - `users`: User accounts with subscription info
-- `characters`: Player characters with stats
+- `characters`: Player characters with stats, gold, inventory
 - `game_sessions`: Active and completed game sessions
 - `payment_transactions`: Stripe payment records
 
@@ -91,96 +101,89 @@ Build a smart AI application that acts as a "Dungeon Master" or "Game Master" fo
 - [x] Character sheet display
 - [x] Dashboard with character grid
 - [x] Dice rolling API
+- [x] **Dice rolling modal on Dashboard**
 - [x] Game lobby
 - [x] Game session interface
 
-### Phase 3: Monetization (Complete)
+### Phase 3: Economy & Monetization (Complete)
 - [x] Subscription tiers defined
 - [x] Stripe checkout integration
-- [x] Store items defined
+- [x] **Gold currency system**
+- [x] **Gold purchase packages**
+- [x] **In-game item shop**
 - [x] Payment success flow
 
-### Phase 4: AI Integration (Ready)
-- [x] AI Keeper system prompt defined
-- [x] GPT-5.2 integration configured
-- [x] Message handling in game sessions
+### Phase 4: PWA & Polish (Complete)
+- [x] PWA manifest and service worker
+- [x] App icons generated
+- [x] Mobile-optimized viewport
 
 ## Upcoming Tasks
 
-### P0 - Critical
-- [ ] Test AI Keeper conversation flow end-to-end
-- [ ] Test Stripe payment flow with test cards
+### P0 - Critical (Before Launch)
+- [ ] **Set up Stripe account and replace test keys**
+- [ ] Test complete payment flow with real Stripe account
 
 ### P1 - High Priority
-- [ ] Implement real Google OAuth flow (frontend buttons connected)
-- [ ] Add password reset functionality
-- [ ] Implement character deletion confirmation modal
-- [ ] Add user profile settings page
+- [ ] PvP Arena mode with gold entry fee
+- [ ] Item shop frontend page
+- [ ] Gold purchase UI
+- [ ] AI Keeper conversation testing
 
 ### P2 - Medium Priority
-- [ ] Human Keeper mode (allow users to act as DM)
-- [ ] Campaign module system
-- [ ] Achievement system
+- [ ] Human Keeper mode
+- [ ] Physical merchandise store integration (later)
 - [ ] Character level-up flow
 
-### P3 - Future Enhancements
-- [ ] Combat tracking system
-- [ ] Inventory management
-- [ ] Party chat vs game chat separation
-- [ ] Mobile-responsive optimizations
-- [ ] Push notifications for game invites
+## Stripe Setup Guide
+
+### To connect payments to your bank:
+1. Go to https://stripe.com and create an account
+2. Complete business verification (takes 1-2 days)
+3. In Stripe Dashboard > Developers > API Keys, copy your **live** keys
+4. Update `/app/backend/.env`:
+   ```
+   STRIPE_API_KEY=sk_live_your_actual_key_here
+   ```
+5. Set up webhook endpoint in Stripe Dashboard pointing to:
+   `https://your-domain.com/api/webhook/stripe`
+
+### Revenue tracking:
+- Stripe Dashboard shows all transactions, subscriptions, and revenue
+- Can export reports and set up automatic payouts to your bank
 
 ## Test Credentials
-- Email: `testplayer@dreknoir.com`
-- Password: `Dragon123!`
-- Character: "Drakken the Fierce" (Level 1 Half-Orc Warrior)
+- **Admin/Owner**: `kitsune@dreknoir.com` / `Kitsune2025!` (Legendary tier)
+- **Test Player**: `testplayer@dreknoir.com` / `Dragon123!` (Free tier)
 
 ## API Endpoints
 
-### Authentication
-- POST `/api/auth/register` - User registration
-- POST `/api/auth/login` - User login
-- GET `/api/auth/me` - Get current user
-- POST `/api/auth/logout` - Logout
-- GET `/api/auth/session` - OAuth session processing
+### Gold & Shop
+- GET `/api/shop/gold-packages` - Get gold purchase options
+- GET `/api/shop/items` - Get shop items (weapons, armor, etc.)
+- POST `/api/shop/buy/{character_id}` - Buy item with gold
+- POST `/api/checkout/gold` - Create Stripe checkout for gold
 
-### Characters
-- GET `/api/characters` - List user's characters
-- POST `/api/characters` - Create character
-- GET `/api/characters/{id}` - Get character details
-- DELETE `/api/characters/{id}` - Delete character
+### (Other endpoints remain the same as before)
 
-### Game Data
-- GET `/api/game/races` - Get available races
-- GET `/api/game/classes` - Get available classes
+## Starting Gold by Class
+| Class | Starting Gold |
+|-------|--------------|
+| Warrior | 150g |
+| Paladin | 150g |
+| Ranger | 100g |
+| Mage | 100g |
+| Cleric | 100g |
+| Rogue | 75g |
+| Bard | 75g |
+| Sorcerer | 75g |
+| Druid | 75g |
+| Monk | 50g |
 
-### Sessions
-- GET `/api/sessions` - List available sessions
-- POST `/api/sessions` - Create session
-- GET `/api/sessions/{id}` - Get session details
-- POST `/api/sessions/{id}/join` - Join session
-- POST `/api/sessions/{id}/leave` - Leave session
-- POST `/api/sessions/{id}/start` - Start game
-- POST `/api/sessions/{id}/end` - End game
-- POST `/api/sessions/{id}/message` - Send message (triggers AI)
-- GET `/api/sessions/{id}/messages` - Get messages
-
-### Dice
-- POST `/api/dice/roll` - Roll dice
-
-### Payments
-- GET `/api/subscriptions/tiers` - Get subscription tiers
-- GET `/api/store/items` - Get store items
-- POST `/api/checkout/subscription` - Create subscription checkout
-- POST `/api/checkout/store` - Create store item checkout
-- GET `/api/checkout/status/{id}` - Check payment status
-- POST `/api/webhook/stripe` - Stripe webhook
-
-## Known Issues
-- ESLint warnings for useEffect dependencies (non-blocking)
-- Intermittent 520 errors on dice rolls (transient)
-
-## Notes
-- The "Keeper" terminology is used for the AI/Human Game Master role
-- XP ratios affect leveling speed (higher ratio = slower leveling for powerful races)
-- Free tier users cannot host games or join multiplayer
+## Gold Packages
+| Package | Gold | Price |
+|---------|------|-------|
+| Gold Pouch | 100g | $0.99 |
+| Gold Sack | 500g | $3.99 |
+| Gold Chest | 1,200g (+200 bonus) | $7.99 |
+| Treasure Hoard | 3,000g (+500 bonus) | $14.99 |
