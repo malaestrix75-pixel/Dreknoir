@@ -70,16 +70,53 @@ RACES = {
 }
 
 CLASSES = {
-    "warrior": {"name": "Warrior", "hit_die": "d10", "primary_stats": ["STR", "CON"], "skills": ["Athletics", "Intimidation"], "description": "Masters of martial combat."},
-    "rogue": {"name": "Rogue", "hit_die": "d8", "primary_stats": ["DEX", "INT"], "skills": ["Stealth", "Acrobatics", "Sleight of Hand"], "description": "Cunning and precise strikers."},
-    "mage": {"name": "Mage", "hit_die": "d6", "primary_stats": ["INT", "WIS"], "skills": ["Arcana", "History"], "description": "Wielders of arcane power."},
-    "cleric": {"name": "Cleric", "hit_die": "d8", "primary_stats": ["WIS", "CHA"], "skills": ["Religion", "Medicine"], "description": "Divine servants and healers."},
-    "ranger": {"name": "Ranger", "hit_die": "d10", "primary_stats": ["DEX", "WIS"], "skills": ["Survival", "Nature", "Perception"], "description": "Wilderness experts and hunters."},
-    "bard": {"name": "Bard", "hit_die": "d8", "primary_stats": ["CHA", "DEX"], "skills": ["Performance", "Persuasion", "Deception"], "description": "Masters of song and inspiration."},
-    "paladin": {"name": "Paladin", "hit_die": "d10", "primary_stats": ["STR", "CHA"], "skills": ["Religion", "Persuasion"], "description": "Holy warriors of divine purpose."},
-    "monk": {"name": "Monk", "hit_die": "d8", "primary_stats": ["DEX", "WIS"], "skills": ["Acrobatics", "Insight"], "description": "Martial artists of body and mind."},
-    "druid": {"name": "Druid", "hit_die": "d8", "primary_stats": ["WIS", "CON"], "skills": ["Nature", "Survival", "Animal Handling"], "description": "Guardians of nature's balance."},
-    "sorcerer": {"name": "Sorcerer", "hit_die": "d6", "primary_stats": ["CHA", "CON"], "skills": ["Arcana", "Intimidation"], "description": "Innate magical bloodlines."},
+    "warrior": {"name": "Warrior", "hit_die": "d10", "primary_stats": ["STR", "CON"], "skills": ["Athletics", "Intimidation"], "description": "Masters of martial combat.", "starting_gold": 150},
+    "rogue": {"name": "Rogue", "hit_die": "d8", "primary_stats": ["DEX", "INT"], "skills": ["Stealth", "Acrobatics", "Sleight of Hand"], "description": "Cunning and precise strikers.", "starting_gold": 75},
+    "mage": {"name": "Mage", "hit_die": "d6", "primary_stats": ["INT", "WIS"], "skills": ["Arcana", "History"], "description": "Wielders of arcane power.", "starting_gold": 100},
+    "cleric": {"name": "Cleric", "hit_die": "d8", "primary_stats": ["WIS", "CHA"], "skills": ["Religion", "Medicine"], "description": "Divine servants and healers.", "starting_gold": 100},
+    "ranger": {"name": "Ranger", "hit_die": "d10", "primary_stats": ["DEX", "WIS"], "skills": ["Survival", "Nature", "Perception"], "description": "Wilderness experts and hunters.", "starting_gold": 100},
+    "bard": {"name": "Bard", "hit_die": "d8", "primary_stats": ["CHA", "DEX"], "skills": ["Performance", "Persuasion", "Deception"], "description": "Masters of song and inspiration.", "starting_gold": 75},
+    "paladin": {"name": "Paladin", "hit_die": "d10", "primary_stats": ["STR", "CHA"], "skills": ["Religion", "Persuasion"], "description": "Holy warriors of divine purpose.", "starting_gold": 150},
+    "monk": {"name": "Monk", "hit_die": "d8", "primary_stats": ["DEX", "WIS"], "skills": ["Acrobatics", "Insight"], "description": "Martial artists of body and mind.", "starting_gold": 50},
+    "druid": {"name": "Druid", "hit_die": "d8", "primary_stats": ["WIS", "CON"], "skills": ["Nature", "Survival", "Animal Handling"], "description": "Guardians of nature's balance.", "starting_gold": 75},
+    "sorcerer": {"name": "Sorcerer", "hit_die": "d6", "primary_stats": ["CHA", "CON"], "skills": ["Arcana", "Intimidation"], "description": "Innate magical bloodlines.", "starting_gold": 75},
+}
+
+# Gold packages for purchase
+GOLD_PACKAGES = [
+    {"package_id": "gold_pouch", "name": "Gold Pouch", "gold": 100, "price": 0.99, "description": "A small pouch of gold"},
+    {"package_id": "gold_sack", "name": "Gold Sack", "gold": 500, "price": 3.99, "bonus": 0, "description": "A hefty sack of gold"},
+    {"package_id": "gold_chest", "name": "Gold Chest", "gold": 1200, "price": 7.99, "bonus": 200, "description": "A chest overflowing with gold (+200 bonus)"},
+    {"package_id": "treasure_hoard", "name": "Treasure Hoard", "gold": 3000, "price": 14.99, "bonus": 500, "description": "A dragon's treasure hoard (+500 bonus)"},
+]
+
+# In-game shop items (purchasable with gold)
+SHOP_ITEMS = {
+    "weapons": [
+        {"item_id": "iron_sword", "name": "Iron Sword", "gold_cost": 50, "level_req": 1, "stats": {"damage": "1d8"}, "description": "A sturdy iron blade"},
+        {"item_id": "steel_sword", "name": "Steel Sword", "gold_cost": 150, "level_req": 5, "stats": {"damage": "1d10"}, "description": "A finely crafted steel sword"},
+        {"item_id": "silver_longsword", "name": "Silver Longsword", "gold_cost": 400, "level_req": 10, "stats": {"damage": "2d6", "bonus_vs_undead": 2}, "description": "Deadly against undead"},
+        {"item_id": "iron_dagger", "name": "Iron Dagger", "gold_cost": 25, "level_req": 1, "stats": {"damage": "1d4"}, "description": "A simple dagger"},
+        {"item_id": "longbow", "name": "Longbow", "gold_cost": 75, "level_req": 1, "stats": {"damage": "1d8", "range": 150}, "description": "A tall bow for long range"},
+        {"item_id": "staff_of_fire", "name": "Staff of Fire", "gold_cost": 500, "level_req": 10, "stats": {"damage": "2d6", "element": "fire"}, "description": "Channels fire magic"},
+    ],
+    "armor": [
+        {"item_id": "leather_armor", "name": "Leather Armor", "gold_cost": 40, "level_req": 1, "stats": {"ac": 2}, "description": "Light and flexible"},
+        {"item_id": "chainmail", "name": "Chainmail", "gold_cost": 150, "level_req": 5, "stats": {"ac": 5}, "description": "Interlocking metal rings"},
+        {"item_id": "plate_armor", "name": "Plate Armor", "gold_cost": 500, "level_req": 10, "stats": {"ac": 8}, "description": "Heavy steel plates"},
+        {"item_id": "robes_of_protection", "name": "Robes of Protection", "gold_cost": 200, "level_req": 5, "stats": {"ac": 2, "magic_resist": 10}, "description": "Enchanted mage robes"},
+    ],
+    "consumables": [
+        {"item_id": "health_potion", "name": "Health Potion", "gold_cost": 25, "level_req": 1, "stats": {"heal": "2d4+2"}, "description": "Restores health"},
+        {"item_id": "mana_potion", "name": "Mana Potion", "gold_cost": 30, "level_req": 1, "stats": {"mana": "2d4+2"}, "description": "Restores mana"},
+        {"item_id": "greater_health_potion", "name": "Greater Health Potion", "gold_cost": 100, "level_req": 5, "stats": {"heal": "4d4+4"}, "description": "Restores more health"},
+        {"item_id": "antidote", "name": "Antidote", "gold_cost": 20, "level_req": 1, "stats": {"cure": "poison"}, "description": "Cures poison"},
+    ],
+    "skins": [
+        {"item_id": "skin_flame_aura", "name": "Flame Aura", "gold_cost": 200, "level_req": 1, "stats": {}, "description": "Cosmetic: Fiery visual effect"},
+        {"item_id": "skin_shadow_cloak", "name": "Shadow Cloak", "gold_cost": 200, "level_req": 1, "stats": {}, "description": "Cosmetic: Dark shadowy appearance"},
+        {"item_id": "skin_golden_armor", "name": "Golden Armor Look", "gold_cost": 300, "level_req": 1, "stats": {}, "description": "Cosmetic: Gilded appearance"},
+    ],
 }
 
 PRESTIGE_CLASSES = {
