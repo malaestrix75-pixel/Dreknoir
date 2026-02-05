@@ -1258,6 +1258,15 @@ async def stripe_webhook(request: Request):
                         {"user_id": user_id},
                         {"$push": {"purchased_items": metadata.get("item_id")}}
                     )
+                elif metadata.get("type") == "gold_purchase":
+                    # Add gold to character
+                    character_id = metadata.get("character_id")
+                    gold_amount = int(metadata.get("gold_amount", 0))
+                    await db.characters.update_one(
+                        {"character_id": character_id},
+                        {"$inc": {"gold": gold_amount}}
+                    )
+                    )
         
         return {"received": True}
     except Exception as e:
