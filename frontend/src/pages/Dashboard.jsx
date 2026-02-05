@@ -45,6 +45,22 @@ const Dashboard = () => {
     navigate("/");
   };
 
+  const handleRollDice = async () => {
+    setRolling(true);
+    try {
+      const response = await axios.post(
+        `${API}/dice/roll`,
+        { dice_type: diceType, count: diceCount, modifier: diceModifier },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setRollResult(response.data);
+    } catch (error) {
+      console.error("Error rolling dice:", error);
+    } finally {
+      setRolling(false);
+    }
+  };
+
   const tierColors = {
     free: "text-gray-400",
     adventurer: "text-green-400",
