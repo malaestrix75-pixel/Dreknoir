@@ -1216,6 +1216,12 @@ async def get_checkout_status(session_id: str, request: Request):
                 {"user_id": user["user_id"]},
                 {"$push": {"purchased_items": transaction["item_id"]}}
             )
+        elif transaction["type"] == "gold_purchase":
+            # Add gold to character
+            await db.characters.update_one(
+                {"character_id": transaction["character_id"]},
+                {"$inc": {"gold": transaction["gold_amount"]}}
+            )
     
     return {
         "status": status.status,
